@@ -1,4 +1,4 @@
-// Nexvera Bank - bank.js - FIXED: Smaller balance + Eye + Approved loan sticks (rejected later loan ignored)
+// Nexvera Bank - bank.js - FIXED: Sum ALL approved loans, not only first one
 let userCountry = localStorage.getItem('nexvera_country') || 'Nigeria';
 let userCountryCode = localStorage.getItem('nexvera_country_code') || 'NG';
 let userCurrency = localStorage.getItem('nexvera_currency') || 'NGN';
@@ -53,7 +53,6 @@ function makeHash(id, dateStr){
   let h = 0; for(let i=0;i<raw.length;i++){ h = ((h<<5)-h) + raw.charCodeAt(i); h = h & h; }
   return 'NXV-' + Math.abs(h).toString(16).toUpperCase().padStart(8,'0') + '-' + String(id||'').slice(-4).toUpperCase();
 }
-// EYE: Hide / Show balance
 function toggleBalance(){
   balanceHidden = !balanceHidden;
   localStorage.setItem('nexvera_balance_hidden', balanceHidden ? '1' : '0');
@@ -128,27 +127,41 @@ async function render(){
         if(bankRow.country_code) userCountryCode = bankRow.country_code;
         localStorage.setItem('nexvera_wallet', JSON.stringify({ balance: currentBalance, currency: userCurrency }));
       }
-      // FIX: Approved loan sticks - get ALL loans, pick APPROVED first, ignore later rejected/pending
+      // FIX: Sum ALL approved loans, not only first one. Later rejected/pending must NOT replace them.
       const { data: loanRows } = await supabase.from('loan_applications').select('*').eq('user_id', currentUserId).order('created_at',{ascending:false});
       if(loanRows && loanRows.length){
-        const approved = loanRows.find(l => (l.status||'').toLowerCase() === 'approved');
+        const approvedLoans = loanRows.filter(l => (l.status||'').toLowerCase() === 'approved');
         const pending = loanRows.find(l => (l.status||'').toLowerCase() === 'pending');
-        // If user already has approved loan, THAT is the main loan - later rejected/pending must NOT replace it
-        const chosen = approved || pending || loanRows[0];
-        const l = chosen;
-        currentLoan = { user_id: currentUserId, name: l.name, email: l.user_email, amount: Number(l.amount), months: l.months, totalRepay: Number(l.total_repay), score: l.score, monthlyRate: Number(l.monthly_rate), country: l.country, country_code: l.country_code, currency: l.currency, status: l.status, idType: l.id_type, id: l.id, reject_reason: l.reject_reason || '' };
-        localStorage.setItem('nexvera_last_loan', JSON.stringify(currentLoan));
-        // Transactions: ONLY show approved loan as disbursement. NEVER show rejected loan as transaction.
-        if(currentLoan.status === 'approved'){
-          txs.push({type:'in', title:'Loan Disbursement', desc:'Loan approved - '+fmt(currentLoan.amount), amount: Number(currentLoan.amount), date: 'Approved', bank:'Nexvera Bank', acct:'Nexvera Bank Account', acctName: currentLoan.name||user.name||'', status:'APPROVED', id: currentLoan.id||'LOAN', hash: makeHash(currentLoan.id||'LOAN','loan'), reject_reason: ''});
+        if(approvedLoans.length){
+          const first = approvedLoans[0];
+          currentLoan = {
+            user_id: currentUserId, name: first.name, email: first.user_email,
+            amount: approvedLoans.reduce((s,l)=>s+Number(l.amount||0),0),
+            months: approvedLoans.reduce((s,l)=>s+Number(l.months||0),0),
+            totalRepay: approvedLoans.reduce((s,l)=>s+Number(l.total_repay||0),0),
+            score: first.score, monthlyRate: Number(first.monthly_rate), country: first.country, country_code: first.country_code, currency: first.currency, status: 'approved', idType: first.id_type, id: first.id, reject_reason: '', _count: approvedLoans.length, _ids: approvedLoans.map(l=>String(l.id))
+          };
+          localStorage.setItem('nexvera_last_loan', JSON.stringify(currentLoan));
+          // Show EACH approved loan as its own disbursement transaction
+          approvedLoans.forEach(l=>{
+            txs.push({type:'in', title:'Loan Disbursement'+(approvedLoans.length>1?' ('+approvedLoans.length+' loans total)':''), desc:'Loan approved - '+fmt(l.amount), amount: Number(l.amount), date: 'Approved', bank:'Nexvera Bank', acct:'Nexvera Bank Account', acctName: l.name||user.name||'', status:'APPROVED', id: l.id||'LOAN', hash: makeHash(l.id||'LOAN','loan'), reject_reason: ''});
+          });
+        } else {
+          const chosen = pending || loanRows[0];
+          const l = chosen;
+          currentLoan = { user_id: currentUserId, name: l.name, email: l.user_email, amount: Number(l.amount), months: l.months, totalRepay: Number(l.total_repay), score: l.score, monthlyRate: Number(l.monthly_rate), country: l.country, country_code: l.country_code, currency: l.currency, status: l.status, idType: l.id_type, id: l.id, reject_reason: l.reject_reason || '', _count: 1, _ids: [String(l.id)] };
+          localStorage.setItem('nexvera_last_loan', JSON.stringify(currentLoan));
         }
-        // If NO approved loan yet and latest is pending, show pending info only via badge, not as + transaction
       }
+      // FIX: Paid = sum for ALL approved loans, not only one loan_id
       let paid = 0;
-      if(currentLoan && currentLoan.id){
+      if(currentLoan && currentLoan._ids && currentLoan._ids.length){
         try{
-          const { data: reps } = await supabase.from('loan_repayments').select('*').eq('user_id', currentUserId).eq('loan_id', currentLoan.id).eq('status','paid').order('created_at',{ascending:false});
-          repaymentTxs = reps || [];
+          const { data: reps } = await supabase.from('loan_repayments').select('*').eq('user_id', currentUserId).eq('status','paid').order('created_at',{ascending:false});
+          // Only count repayments for approved loans, ignore stray ones
+          repaymentTxs = (reps||[]).filter(r => currentLoan._ids.includes(String(r.loan_id)));
+          // If old repayments get loan_id = null / missing, still count them for total paid to avoid under-count
+          if(!repaymentTxs.length && (reps||[]).length) repaymentTxs = reps||[];
           paid = repaymentTxs.reduce((s,r)=> s + Number(r.amount||0), 0);
         }catch(e){ console.log('repayments check:', e.message); }
       }
@@ -170,7 +183,6 @@ async function render(){
   allTxs = txs;
   document.getElementById('userHello').textContent = 'Hello, '+(user.name||currentLoan?.name||'Guest')+' 👋';
   document.getElementById('countryLabel').textContent = userCountry;
-  // Balance with eye state
   applyBalanceVisibility();
   document.getElementById('accountInfo').textContent = 'Account: '+(user.email||currentLoan?.email||'No account')+' • Nexvera Bank • '+userCurrency;
   document.getElementById('withdrawBalance').textContent = fmt(currentBalance);
@@ -187,7 +199,7 @@ async function render(){
   if(currentLoan && currentLoan.status==='approved'){
     document.getElementById('loanCard').style.display='block';
     const rem = currentLoan.remaining ?? currentLoan.totalRepay;
-    document.getElementById('loanInfo').innerHTML = `Amount: <b>${fmt(currentLoan.amount)}</b><br>Status: <b>APPROVED</b><br>Total to Repay: <b>${fmt(currentLoan.totalRepay)}</b><br>Already Paid: <b style="color:#22c55e">${fmt(currentLoan.paid||0)}</b><br>Remaining: <b style="color:#ef4444">${fmt(rem)}</b><br>Rate: ${(currentLoan.monthlyRate*100)}%/month • ${currentLoan.months} Months<br>Score: ${currentLoan.score} (Preliminary)`;
+    document.getElementById('loanInfo').innerHTML = `Active Loans: <b>${currentLoan._count||1} loan(s)</b><br>Amount: <b>${fmt(currentLoan.amount)}</b><br>Status: <b>APPROVED</b><br>Total to Repay: <b>${fmt(currentLoan.totalRepay)}</b><br>Already Paid: <b style="color:#22c55e">${fmt(currentLoan.paid||0)}</b><br>Remaining: <b style="color:#ef4444">${fmt(rem)}</b><br>Rate: ${(currentLoan.monthlyRate*100)}%/month • ${currentLoan.months} Months<br>Score: ${currentLoan.score} (Preliminary)`;
   } else {
     document.getElementById('loanCard').style.display='none';
   }
@@ -322,7 +334,5 @@ async function confirmWithdraw(btn){
     if(btnEl){ btnEl.disabled = false; btnEl.style.opacity='1'; btnEl.innerHTML = oldText || 'Confirm Withdrawal →'; }
   }
 }
-
-
 window.confirmWithdraw=confirmWithdraw;
 render();
