@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notifications - Nexvera Bank</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}
+body{background:#f1f5f9;color:#0f172a;padding-bottom:30px}
+.top{background:#0f172a;color:#fff;padding:18px 16px 24px}
+.top-row{display:flex;justify-content:space-between;align-items:center;max-width:500px;margin:0 auto}
+.back{width:36px;height:36px;background:#1e293b;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.logo{font-weight:800;font-size:18px}.logo span{color:#F0B90B}
+.wrap{max-width:500px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.04);margin-bottom:12px}
+.notif{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #f1f5f9;cursor:pointer}
+.notif:last-child{border:none}
+.notif.unread{background:#fef9c3;border-radius:12px;padding:14px 10px}
+.n-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.n-icon.green{background:#dcfce7}.n-icon.red{background:#fee2e2}.n-icon.yellow{background:#fef9c3}.n-icon.blue{background:#dbeafe}
+.notif b{font-size:14px}.notif p{font-size:13px;color:#475569;line-height:1.5;margin-top:2px}.notif small{font-size:11px;color:#94a3b8}
+.empty{text-align:center;color:#64748b;font-size:13px;padding:30px;line-height:1.6}
+#toast{position:fixed;top:10px;left:12px;right:12px;background:#22c55e;color:#000;padding:14px;border-radius:12px;font-weight:700;text-align:center;z-index:9999;display:none}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div class="top"><div class="top-row">
+<div class="back" onclick="window.location.href='bank.html'">←</div>
+<div class="logo">NEXVERA <span>BANK</span></div>
+<div style="width:36px"></div>
+</div>
+<div style="max-width:500px;margin:14px auto 0"><div style="font-size:13px;color:#cbd5e1">Notifications</div><div style="font-size:22px;font-weight:800;margin-top:2px" id="unreadCount">0 Unread</div></div>
+</div>
+<div class="wrap">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:14px">Recent Alerts</b><span style="font-size:12px;color:#2563eb;cursor:pointer;font-weight:700" onclick="markAllRead()">Mark all as read</span></div>
+<div class="card"><div id="notifList"><div class="empty">Loading...</div></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script>
+let userSymbol = localStorage.getItem('nexvera_symbol') || '₦';
+function fmt(n){ return userSymbol + Math.round(n||0).toLocaleString('en-US'); }
+function getRead(){ return JSON.parse(localStorage.getItem('nexvera_notif_read')||'[]'); }
+function markAllRead(){
+  const ids = JSON.parse(localStorage.getItem('nexvera_notif_ids')||'[]');
+  localStorage.setItem('nexvera_notif_read', JSON.stringify(ids));
+  load();
+}
+async function load(){
+  const user = JSON.parse(localStorage.getItem('nexvera_user')||'{}');
+  let uid = user.id || null;
+  if(!uid && typeof supabase!=='undefined'){ try{ const {data:{user:au}}=await supabase.auth.getUser(); if(au) uid=au.id; }catch(e){} }
+  if(!uid){ document.getElementById('notifList').innerHTML='<div class="empty">Please login first.</div>'; return; }
+  let notifs = [];
+  try{
+    const {data: loans} = await supabase.from('loan_applications').select('*').eq('user_id',uid).order('created_at',{ascending:false}).limit(3);
+    (loans||[]).forEach(l=>{
+      if(l.status==='approved') notifs.push({id:'loan-'+l.id, icon:'✅', cls:'green', title:'Loan Approved 🎉', msg:`Your loan of ${fmt(l.amount)} has been approved and sent to your Nexvera Bank balance.`, date:new Date(l.created_at).toLocaleString(), ts:new Date(l.created_at).getTime()});
+      if(l.status==='rejected') notifs.push({id:'loan-'+l.id, icon:'❌', cls:'red', title:'Loan Rejected', msg:`Your loan of ${fmt(l.amount)} was rejected. ${l.reject_reason?('Reason: '+l.reject_reason):'Check your details and try again.'}`, date:new Date(l.created_at).toLocaleString(), ts:new Date(l.created_at).getTime()});
+      if(l.status==='pending') notifs.push({id:'loan-'+l.id, icon:'⏳', cls:'yellow', title:'Loan Under Review', msg:`Your loan of ${fmt(l.amount)} is waiting for admin approval.`, date:new Date(l.created_at).toLocaleString(), ts:new Date(l.created_at).getTime()});
+    });
+    const {data: wds} = await supabase.from('loan_withdrawals').select('*').eq('user_id',uid).order('created_at',{ascending:false}).limit(10);
+    (wds||[]).forEach(w=>{
+      if(w.status==='approved') notifs.push({id:'wd-'+w.id, icon:'💸', cls:'green', title:'Withdrawal Approved', msg:`${fmt(w.amount)} sent to ${w.bank} • ${w.account_number}`, date:new Date(w.created_at).toLocaleString(), ts:new Date(w.created_at).getTime()});
+      if(w.status==='rejected') notifs.push({id:'wd-'+w.id, icon:'❌', cls:'red', title:'Withdrawal Rejected', msg:`${fmt(w.amount)} to ${w.bank} was rejected. ${w.reject_reason?('Reason: '+w.reject_reason):''}`, date:new Date(w.created_at).toLocaleString(), ts:new Date(w.created_at).getTime()});
+      if(w.status==='pending') notifs.push({id:'wd-'+w.id, icon:'⏳', cls:'yellow', title:'Withdrawal Pending', msg:`${fmt(w.amount)} to ${w.bank} is waiting for admin approval.`, date:new Date(w.created_at).toLocaleString(), ts:new Date(w.created_at).getTime()});
+    });
+  }catch(e){ document.getElementById('notifList').innerHTML='<div class="empty">Error: '+e.message+'</div>'; return; }
+  notifs.sort((a,b)=>b.ts-a.ts);
+  localStorage.setItem('nexvera_notif_ids', JSON.stringify(notifs.map(n=>n.id)));
+  const read = getRead();
+  const unread = notifs.filter(n=>!read.includes(n.id)).length;
+  document.getElementById('unreadCount').textContent = unread + ' Unread';
+  const el = document.getElementById('notifList');
+  if(!notifs.length){ el.innerHTML='<div class="empty">No notifications yet.<br>Loan & withdrawal updates will appear here.</div>'; return; }
+  el.innerHTML = notifs.map(n=>`<div class="notif ${read.includes(n.id)?'':'unread'}" onclick="openNotif('${n.id}')"><div class="n-icon ${n.cls}">${n.icon}</div><div><b>${n.title}</b><p>${n.msg}</p><small>${n.date}</small></div></div>`).join('');
+}
+function openNotif(id){
+  const read = getRead(); if(!read.includes(id)) read.push(id);
+  localStorage.setItem('nexvera_notif_read', JSON.stringify(read));
+  load();
+}
+load();
+</script>
+
+<script src="supabase.js"></script>
+<script src="auth-guard.js"></script>
+<script src="dashboard.js"></script>
+
+</body>
+</html>

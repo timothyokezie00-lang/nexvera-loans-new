@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexvera Loans - Get a Loan up to $500,000</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}
+body{background:#f8fafc;color:#0f172a}
+header{background:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;box-shadow:0 1px 10px rgba(0,0,0,.05);z-index:10;flex-wrap:wrap;gap:10px}
+.logo{font-size:22px;font-weight:800;letter-spacing:1px}
+.logo span{color:#F0B90B}
+.nav-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative}
+nav a{margin-left:8px;text-decoration:none;color:#334155;font-weight:600;font-size:14px}
+.country-wrap{position:relative;min-width:230px;max-width:260px}
+.country-select{width:100%;padding:9px 32px 9px 10px;border:1px solid #e2e8f0;border-radius:10px;font-size:13px;font-weight:600;background:#f8fafc;outline:none;cursor:pointer}
+.country-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);max-height:300px;overflow-y:auto;display:none;z-index:50;margin-top:6px}
+.country-list.show{display:block}
+.country-list input{width:calc(100% - 20px);margin:10px;padding:10px;border:1px solid #e2e8f0;border-radius:10px;font-size:13px}
+.country-opt{padding:10px 12px;cursor:pointer;font-size:13px;font-weight:600;display:flex;justify-content:space-between}
+.country-opt:hover,.country-opt.active{background:#fefce8}
+.country-opt small{color:#64748b;font-weight:400}
+.btn{background:#F0B90B;color:#000;border:none;padding:12px 20px;border-radius:12px;font-weight:800;cursor:pointer;font-size:14px;text-decoration:none;display:inline-block}
+.btn-outline{background:#fff;border:1px solid #e2e8f0;color:#0f172a}
+.hero{max-width:1100px;margin:0 auto;padding:50px 20px;display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
+.hero h1{font-size:44px;line-height:1.1;margin-bottom:14px}
+.hero h1 span{color:#F0B90B}
+.hero p{color:#64748b;line-height:1.6;margin-bottom:12px}
+.hero-badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.badge{background:#fff;border:1px solid #e2e8f0;padding:8px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.calc-card{background:#fff;border-radius:20px;padding:24px;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.calc-card h3{margin-bottom:16px}
+.calc-card label{font-size:13px;font-weight:600;display:block;margin:14px 0 6px}
+.calc-card input,.calc-card select{width:100%;padding:13px;border:1px solid #e2e8f0;border-radius:12px;font-size:14px;outline:none}
+.calc-result{background:#fefce8;border:1px solid #F0B90B55;border-radius:12px;padding:14px;margin-top:16px;text-align:center}
+.calc-result b{font-size:26px}
+.section{max-width:1100px;margin:0 auto;padding:30px 20px}
+.section h2{text-align:center;font-size:28px;margin-bottom:8px}
+.section p.sub{text-align:center;color:#64748b;margin-bottom:24px}
+.steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.step{background:#fff;padding:20px;border-radius:16px;text-align:center}
+.step .icon{font-size:32px;margin-bottom:10px}
+.step h3{margin-bottom:8px}
+.step p{color:#64748b;font-size:14px;line-height:1.5}
+.features{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.feature{background:#0f172a;color:#fff;padding:20px;border-radius:16px}
+.feature h3{margin-bottom:8px}
+.feature p{color:#94a3b8;font-size:14px;line-height:1.5}
+.testimonials{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.testi{background:#fff;padding:18px;border-radius:16px}
+.testi p{font-size:14px;line-height:1.5;color:#334155}
+.testi b{display:block;margin-top:10px}
+.testi small{color:#64748b;font-size:12px}
+.faq{background:#fff;padding:16px;border-radius:12px;margin-bottom:10px;cursor:pointer}
+.faq p{display:none;color:#64748b;font-size:14px;margin-top:8px;line-height:1.5}
+.faq.open p{display:block}
+footer{background:#0f172a;color:#94a3b8;text-align:center;padding:30px 20px;margin-top:30px;font-size:13px;line-height:1.7}
+footer a{color:#fff;text-decoration:none}
+@media(max-width:768px){.hero{grid-template-columns:1fr}.hero h1{font-size:32px}.steps,.testimonials{grid-template-columns:1fr}.features{grid-template-columns:1fr}nav a.hide-m{display:none}.country-wrap{min-width:180px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">NEXVERA <span>LOANS</span></div>
+  <div class="nav-right">
+    <div class="country-wrap">
+      <input id="countrySelect" class="country-select" readonly placeholder="🌍 Detecting your country..." onclick="toggleCountryList(true)" value="">
+      <div class="country-list" id="countryList">
+        <input id="countrySearch" placeholder="🔍 Search country... e.g. USA, UK, South Africa" oninput="filterCountries(this.value)" autocomplete="off">
+        <div id="countryOptions"></div>
+      </div>
+    </div>
+    <nav>
+      <a href="#how" class="hide-m">How it works</a>
+      <a href="#calculator" class="hide-m">Calculator</a>
+      <a href="#faq" class="hide-m">FAQ</a>
+      <a href="login.html">Login</a>
+      <a href="apply.html" class="btn" style="padding:10px 16px;margin-left:6px">Apply Now</a>
+    </nav>
+  </div>
+</header>
+<div class="hero">
+  <div>
+    <h1>Get a loan up to <span id="heroMax">$500,000.</span><br>No paperwork. No stress.</h1>
+    <p>Enter your info, we check your credit score instantly, and if you qualify, your loan is processed immediately. From <span id="heroMin">$100</span> to <span id="heroMax2">$500,000</span>.</p>
+    <p id="countryLabel" style="font-size:13px;color:#64748b">📍 Detecting your country...</p>
+    <a href="apply.html" class="btn">Check My Eligibility →</a>
+    <a href="#calculator" class="btn btn-outline" style="margin-left:8px">Calculate Loan</a>
+    <div class="hero-badges"><span class="badge">✅ No Collateral</span><span class="badge">⚡ 15 Min Approval</span><span class="badge">🔒 100% Secure</span></div>
+  </div>
+  <div class="calc-card" id="calculator">
+    <h3>💰 Loan Calculator</h3>
+    <label>How much do you need?</label>
+    <input type="range" id="loanAmount" min="100" max="500000" step="1000" value="5000">
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b"><span id="minLabel">$100</span><b id="amountLabel">$5,000</b><span id="maxLabel">$500,000</span></div>
+    <label>Repayment Period</label>
+    <select id="loanMonths"><option value="1">1 Month</option><option value="3" selected>3 Months</option><option value="6">6 Months</option><option value="12">12 Months</option></select>
+    <div class="calc-result"><div style="font-size:13px;color:#64748b">You will pay monthly</div><b id="monthlyPay">$1,750.00</b><div style="font-size:12px;color:#64748b" id="totalPay">Total: $5,250 • Interest: 5%</div></div>
+    <a href="apply.html" class="btn" style="width:100%;text-align:center;margin-top:14px">Apply For This Loan</a>
+  </div>
+</div>
+<div class="section" id="how"><h2>How It Works</h2><p class="sub">3 simple steps, no bank queue.</p><div class="steps"><div class="step"><div class="icon">📝</div><h3>1. Add Your Info</h3><p>Enter your name, income, and ID. Takes 2 minutes.</p></div><div class="step"><div class="icon">📊</div><h3>2. Credit Score Check</h3><p>We check your credit score instantly and show if you qualify.</p></div><div class="step"><div class="icon">💸</div><h3>3. Get Your Loan</h3><p>If approved, money is sent to your bank / wallet immediately.</p></div></div></div>
+<div class="section"><h2>Why Nexvera Loans?</h2><div class="features"><div class="feature"><h3>⚡ Fast Processing</h3><p>No waiting 3 days like banks. Our system checks and processes in minutes.</p></div><div class="feature"><h3>🔒 Safe & Licensed</h3><p>Your data is encrypted. We are a licensed lending platform.</p></div><div class="feature"><h3>📱 100% Online</h3><p>Apply from your phone, anywhere. No office visit needed.</p></div><div class="feature"><h3>💳 Flexible Repayment</h3><p>Pay weekly or monthly. Choose what fits your salary.</p></div></div></div>
+<div class="section"><h2>What People Say</h2><p class="sub">Trusted by borrowers in the USA, UK & South Africa</p><div class="testimonials">
+<div class="testi"><p>“I applied at 9am, money was in my account by 9:20am. I was shocked.”</p><b>— James, New York ⭐⭐⭐⭐⭐</b><small>USA • $4,500 Loan</small></div>
+<div class="testi"><p>“No collateral, no stress. Just my ID and payslip, and I was approved.”</p><b>— Sarah, Texas ⭐⭐⭐⭐⭐</b><small>USA • $2,000 Loan</small></div>
+<div class="testi"><p>“Best loan app I have used. Repayment is very flexible and clear.”</p><b>— Emily, London ⭐⭐⭐⭐⭐</b><small>UK • £3,000 Loan</small></div>
+<div class="testi"><p>“Fast approval, no hidden fees. Everything was explained upfront.”</p><b>— Daniel, Manchester ⭐⭐⭐⭐⭐</b><small>UK • £1,500 Loan</small></div>
+<div class="testi"><p>“Applied in the morning, got my payout the same day. Very reliable.”</p><b>— Thabo, Johannesburg ⭐⭐⭐⭐⭐</b><small>South Africa • R25,000 Loan</small></div>
+<div class="testi"><p>“Customer support actually replies. Repayment plan fits my salary.”</p><b>— Naledi, Cape Town ⭐⭐⭐⭐⭐</b><small>South Africa • R12,000 Loan</small></div>
+</div></div>
+<div class="section" id="faq"><h2>Frequently Asked Questions</h2><div class="faq" onclick="this.classList.toggle('open')"><b>How fast will I get my loan?</b><p>Once your credit score is approved, processing takes 5-15 minutes.</p></div><div class="faq" onclick="this.classList.toggle('open')"><b>Do I need collateral?</b><p>No. You only need a valid ID and proof of income.</p></div><div class="faq" onclick="this.classList.toggle('open')"><b>What is the interest rate?</b><p>From 5% per loan, depending on your credit score and repayment period.</p></div><div class="faq" onclick="this.classList.toggle('open')"><b>What if my credit score is low?</b><p>You may still qualify for a smaller loan to build your score.</p></div></div>
+<div style="text-align:center;padding:20px"><a href="apply.html" class="btn" style="padding:16px 32px;font-size:16px">Check If You Qualify →</a></div>
+<footer><b style="color:#fff">NEXVERA LOANS</b><br><a href="#">License</a> • <a href="#">Terms</a> • <a href="#">Privacy Policy</a><br>© 2026 Nexvera Loans. All rights reserved.</footer>
+<script src="app.js"></script>
+<script>
+document.addEventListener('click', function(e){
+  if(!e.target.closest('.country-wrap')){ var l=document.getElementById('countryList'); if(l) l.classList.remove('show'); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexvera Bank - My Account</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}
+body{background:#f1f5f9;color:#0f172a;padding:0;padding-bottom:90px}
+.top{background:#0f172a;color:#fff;padding:18px 16px 60px;border-radius:0 0 24px 24px}
+.thistory{text-decoration:none;color:black}
+.top-row{display:flex;justify-content:space-between;align-items:center;max-width:500px;margin:0 auto}
+.logo{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px}.logo span{color:#F0B90B}
+.bell{background:#1e293b;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.bell-dot{position:absolute;top:7px;right:8px;width:9px;height:9px;background:#ef4444;border-radius:50%;border:2px solid #0f172a;display:none}
+.wrap{max-width:500px;margin:-38px auto 0;padding:0 16px}
+.balance-card{background:#F0B90B;border-radius:20px;padding:20px;color:#000;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.balance-card small{font-weight:600;opacity:.7;display:flex;align-items:center;gap:6px}
+.balance{font-size:28px;font-weight:800;margin:6px 0 2px}
+.loan-badge{background:#000;color:#fff;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;font-size:11px;margin-top:6px}
+.actions{display:flex;gap:10px;margin-top:16px}
+.actions button{flex:1;padding:13px;border:none;border-radius:12px;font-weight:800;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-dark{background:#000;color:#fff}
+.btn-white{background:#fff;color:#000;border:1px solid #e2e8f0}
+.quick{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin:16px 0}
+.quick div,.quick a{background:#fff;border-radius:14px;padding:14px 6px;text-align:center;font-size:12px;font-weight:600;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.04);display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:#0f172a}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.card h3{font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.tx{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #f1f5f9;gap:10px}
+.tx:last-child{border:none}
+.tx-left{display:flex;gap:10px;align-items:center}
+.tx-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tx-icon.in{background:#dcfce7}.tx-icon.out{background:#fee2e2}
+.tx b{font-size:14px}.tx small{color:#64748b;font-size:12px}
+.tx .amt{font-weight:800;white-space:nowrap}.amt.in{color:#22c55e}.amt.out{color:#ef4444}
+.empty{text-align:center;color:#64748b;font-size:13px;padding:20px;line-height:1.6}
+input,select,textarea{width:100%;padding:13px;border:1px solid #e2e8f0;border-radius:12px;font-size:14px;margin:8px 0;outline:none;background:#fff}
+input:focus,textarea:focus{border-color:#F0B90B}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;display:flex;justify-content:space-around;padding:12px 0;max-width:500px;margin:0 auto}
+.bottom-nav div{text-align:center;font-size:11px;color:#64748b;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bottom-nav div.active{color:#000;font-weight:800}
+#withdrawModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;align-items:flex-end;justify-content:center}
+#withdrawModal.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:500px;border-radius:20px 20px 0 0;padding:20px;padding-bottom:30px;max-height:90vh;overflow:auto}
+#toast{position:fixed;top:10px;left:12px;right:12px;background:#22c55e;color:#000;padding:14px;border-radius:12px;font-weight:700;text-align:center;z-index:9999;display:none}
+label{font-size:13px;font-weight:600}
+#txList{max-height:132px;overflow-y:auto;padding-right:4px;scroll-behavior:smooth}
+#txList::-webkit-scrollbar{width:5px}
+#txList::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px}
+.tx{cursor:pointer}
+.tx:active{background:#f8fafc}
+#seeMoreBtn{display:none;width:100%;padding:11px;border:none;border-radius:10px;background:#f1f5f9;color:#0f172a;font-weight:800;font-size:13px;cursor:pointer;margin-top:10px}
+#txModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10001;align-items:flex-end;justify-content:center}
+#txModal.show{display:flex}
+.tx-sheet{background:#fff;width:100%;max-width:500px;border-radius:20px 20px 0 0;padding:22px;padding-bottom:30px}
+.tx-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f1f5f9;font-size:14px}
+.tx-row:last-child{border:none}
+.tx-row span:first-child{color:#64748b}
+.tx-row span:last-child{font-weight:700;text-align:right;word-break:break-all}
+.eye-btn{cursor:pointer;display:inline-flex;align-items:center;margin-left:4px;background:rgba(0,0,0,.08);border-radius:50%;width:24px;height:24px;justify-content:center}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div class="top"><div class="top-row"><div><div class="logo">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3" stroke="#F0B90B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+NEXVERA <span>BANK</span></div><div id="userHello" style="font-size:13px;color:#cbd5e1;margin-top:2px">Hello</div></div>
+<div class="bell" onclick="window.location.href='notifications.html'">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+<span class="bell-dot" id="bellDot"></span>
+</div></div></div>
+<div class="wrap">
+  <div class="balance-card">
+    <small>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5" stroke="#000" stroke-width="2" stroke-linecap="round"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z" stroke="#000" stroke-width="2"/></svg>
+      Available Balance &bull; <span id="countryLabel">Loading...</span>
+      <span class="eye-btn" id="eyeBtn" onclick="toggleBalance()" title="Hide / Show balance">
+        <svg id="eyeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" stroke="#000" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="#000" stroke-width="2"/></svg>
+      </span>
+    </small>
+    <div class="balance" id="balanceText">$0.00</div>
+    <div style="font-size:12px;word-break:break-all;line-height:1.5;padding-right:6px" id="accountInfo">Account: Loading...</div>
+    <div class="loan-badge" id="loanBadge">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#fff" stroke-width="2"/><path d="m9 12 2 2 4-4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      <span id="loanBadgeText">No Loan Yet</span>
+    </div>
+    <div class="actions">
+      <button class="btn-dark" onclick="openWithdraw()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5 12l7-7 7 7" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Withdraw to Bank</button>
+      <button class="btn-white" onclick="window.location.href='dashboard.html'">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="#000" stroke-width="2"/><path d="M14 2v6h6M16 13H8M16 17H8" stroke="#000" stroke-width="2" stroke-linecap="round"/></svg>
+        Loan Details</button>
+    </div>
+  </div>
+  <div class="quick">
+    <div onclick="openWithdraw()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/></svg>
+      To Bank</div>
+    <a class="thistory" href="history.html">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#0f172a" stroke-width="2"/><path d="M12 6v6l4 2" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/><path d="M8 15h8M8 18h5" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/></svg>
+      Transaction History</a>
+    <div onclick="showMsg('Bills coming soon')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/></svg>
+      Bills</div>
+    <div onclick="window.location.href='repay.html'">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" stroke="#0f172a" stroke-width="2"/><path d="M2 10h20" stroke="#0f172a" stroke-width="2"/><path d="M6 15h4" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/></svg>
+      Repay Loan</div>
+  </div>
+  <div class="card" id="txCard">
+    <h3>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#0f172a" stroke-width="2"/><path d="M12 6v6l4 2" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/></svg>
+      Recent Transactions</h3>
+    <div id="txList"><div class="empty">No transactions yet.<br>When admin approves your loan, money will appear here.</div></div>
+    <button id="seeMoreBtn" onclick="window.location.href='transactions.html'">See More ↓</button>
+  </div>
+  <div class="card" id="loanCard" style="display:none">
+    <h3>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" stroke="#0f172a" stroke-width="2"/><path d="M2 10h20" stroke="#0f172a" stroke-width="2"/></svg>
+      Your Loan</h3>
+    <div id="loanInfo" style="font-size:13px;line-height:1.8;color:#334155"></div>
+  </div>
+</div>
+<div id="withdrawModal"><div class="sheet">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h3>Withdraw to Bank</h3><span style="cursor:pointer;font-size:20px" onclick="closeWithdraw()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M18 6 6 18M6 6l12 12" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/></svg>
+  </span></div>
+  <p style="font-size:13px;color:#64748b;margin:6px 0">Balance: <b id="withdrawBalance">$0.00</b> &bull; Country: <b id="withdrawCountry">Loading...</b></p>
+  <label>Select Bank (in your country)</label>
+  <select id="bankSelect" onchange="toggleOtherBank()"></select>
+  <div id="otherBankWrap" style="display:none">
+    <label>Type Your Bank Name</label>
+    <input id="otherBankName" placeholder="e.g. TymeBank, VBank, Monzo, etc. - bank not listed above">
+  </div>
+  <label>Account Number</label>
+  <input id="acctNum" placeholder="e.g. 0123456789" maxlength="18" inputmode="numeric">
+  <div id="ukSortWrap" style="display:none">
+    <label>Sort Code (UK Only)</label>
+    <input id="sortCode" placeholder="e.g. 200000" maxlength="6" inputmode="numeric">
+  </div>
+  <div id="usRoutingWrap" style="display:none">
+    <label>Routing Number (US Only)</label>
+    <input id="routingNum" placeholder="e.g. 021000021" maxlength="9" inputmode="numeric">
+  </div>
+  <label>Account Name</label>
+  <input id="acctName" placeholder="Name as on bank account">
+  <label>Amount to Withdraw</label>
+  <input id="withdrawAmt" type="number" placeholder="e.g. 50000">
+  <div style="display:flex;gap:8px;margin-top:6px">
+    <button onclick="setAmt(50)" style="flex:1;padding:8px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;cursor:pointer">50%</button>
+    <button onclick="setAmt(100)" style="flex:1;padding:8px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;cursor:pointer">100% - All</button>
+  </div>
+  <label style="margin-top:12px;display:block">Optional Note / Info (Optional)</label>
+  <textarea id="withdrawNote" rows="2" placeholder="Optional - e.g. Please call me before sending, Use my other name, etc. Leave empty if none."></textarea>
+  <div id="feeInfo" style="font-size:12px;color:#64748b;margin-top:10px"></div>
+  <button style="width:100%;padding:15px;border:none;border-radius:12px;font-weight:800;cursor:pointer;margin-top:14px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px" onclick="confirmWithdraw(this)">Confirm Withdrawal
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M12 5l7 7-7 7" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <p style="font-size:12px;color:#64748b;text-align:center;margin-top:10px">Withdrawal goes to Admin for approval. Balance drops only after admin approves.</p>
+</div></div>
+<div id="txModal" onclick="if(event.target.id==='txModal') closeTxModal()"><div class="tx-sheet">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h3>Transaction Details</h3><span style="cursor:pointer;font-size:20px" onclick="closeTxModal()">✕</span></div>
+  <div id="txDetail" style="margin-top:12px"></div>
+  <button style="width:100%;padding:14px;border:none;border-radius:12px;font-weight:800;cursor:pointer;margin-top:16px;background:#000;color:#fff" onclick="closeTxModal()">Close</button>
+</div></div>
+<div class="bottom-nav">
+  <div class="active" onclick="window.location.reload()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="#000" stroke-width="2" stroke-linejoin="round"/><path d="M9 22V12h6v10" stroke="#000" stroke-width="2"/></svg>
+    Home</div>
+  <div onclick="window.location.href='profile.html'">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#64748b" stroke-width="2"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6" stroke="#64748b" stroke-width="2" stroke-linecap="round"/></svg>
+    Profile</div>
+</div>
+<script type="text/javascript">
+var _smartsupp = _smartsupp || {};
+_smartsupp.key = '0cf6e2f2863569a9a32db14a2d7ecc78646db70c';
+window.smartsupp||(function(d) {
+	var s,c,o=smartsupp=function(){ o._.push(arguments)};o._=[];
+	s=d.getElementsByTagName('script')[0];c=d.createElement('script');
+	c.type='text/javascript';c.charset='utf-8';c.async=true;
+	c.src='https://www.smartsuppchat.com/loader.js?';s.parentNode.insertBefore(c,s);
+})(document);
+</script>
+<script>
+function scrollToTransactions(){ document.getElementById('txCard').scrollIntoView({behavior:'smooth'}); }
+(function(){
+  try{
+    const ids = JSON.parse(localStorage.getItem('nexvera_notif_ids')||'[]');
+    const read = JSON.parse(localStorage.getItem('nexvera_notif_read')||'[]');
+    if(ids.length && ids.some(id=>!read.includes(id))){
+      document.getElementById('bellDot').style.display='block';
+    }
+  }catch(e){}
+})();
+</script>
+<!-- CORRECT ORDER: Supabase -> Guard -> Bank. NO dashboard.js here, NO duplicate supabase.js -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="auth-guard.js"></script>
+<script src="bank.js"></script>
+</body>
+</html>

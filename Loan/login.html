@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - Nexvera Loans</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}
+body{background:#f8fafc;color:#0f172a;padding:16px;min-height:100dvh}
+header{max-width:700px;margin:0 auto 16px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:20px;font-weight:800}.logo span{color:#F0B90B}
+header a{text-decoration:none;color:#334155;font-weight:600;font-size:14px}
+.card{max-width:480px;margin:30px auto;background:#fff;border-radius:20px;padding:28px;box-shadow:0 10px 40px rgba(0,0,0,.06);text-align:center}
+.card h1{font-size:26px;margin-bottom:6px}.card p.sub{color:#64748b;font-size:14px;line-height:1.5;margin-bottom:20px}
+label{font-size:13px;font-weight:600;display:block;margin:14px 0 6px;text-align:left}
+input{width:100%;padding:14px;border:1px solid #e2e8f0;border-radius:12px;font-size:14px;outline:none;background:#fff}
+input:focus{border-color:#F0B90B}
+.btn{width:100%;background:#F0B90B;color:#000;border:none;padding:15px;border-radius:12px;font-weight:800;cursor:pointer;font-size:15px;margin-top:20px}
+.btn:disabled{opacity:.6}
+.btn-outline{width:100%;background:#fff;border:1px solid #e2e8f0;color:#0f172a;padding:13px;border-radius:12px;font-weight:700;cursor:pointer;margin-top:10px}
+#msg{text-align:center;font-size:13px;margin-top:12px;min-height:18px;color:#ef4444;font-weight:600}
+#msg.ok{color:#22c55e}
+.small{color:#64748b;font-size:12px;text-align:center;margin-top:14px;line-height:1.6}
+.info-box{background:#fefce8;border:1px solid #F0B90B55;border-radius:12px;padding:14px;font-size:13px;line-height:1.6;margin-top:16px;text-align:left}
+.admin-link{color:#94a3b8;font-size:12px;text-decoration:none}.admin-link:hover{color:#0f172a}
+.link{color:#2563eb;font-size:13px;cursor:pointer;text-align:right;display:block;margin-top:8px;font-weight:600}
+.pass-wrap{position:relative}
+.pass-wrap input{padding-right:44px}
+.eye-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:6px;display:flex;align-items:center;justify-content:center;color:#64748b}
+.eye-btn svg{width:20px;height:20px}
+.eye-btn .eye-off{display:none}
+.eye-btn.show .eye-on{display:none}
+.eye-btn.show .eye-off{display:block}
+.lock-banner{display:none;background:#fee2e2;border:1px solid #ef4444;border-radius:12px;padding:12px;font-size:13px;line-height:1.6;margin-bottom:16px;text-align:left;color:#991b1b;font-weight:600}
+.captcha-box{display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-top:14px;text-align:left}
+.captcha-code{display:flex;gap:10px;align-items:center;margin:8px 0}
+.captcha-code b{font-size:22px;letter-spacing:6px;background:#0f172a;color:#F0B90B;padding:10px 16px;border-radius:10px;user-select:none}
+#toast{position:fixed;top:10px;left:12px;right:12px;background:#22c55e;color:#000;padding:14px;border-radius:12px;font-weight:700;text-align:center;z-index:9999;display:none}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<header><div class="logo">NEXVERA <span>LOANS</span></div><a href="index.html">← Back Home</a></header>
+<div class="card">
+  <div style="font-size:40px">🔐</div>
+  <h1 id="title">Login To Your Account</h1>
+  <p class="sub" id="subtitle">Enter email + password you set when you applied.<br>We will find your loan and show if it is approved or still pending.</p>
+  <div id="lockBanner" class="lock-banner">🔒 <span id="lockBannerText">Login first or Apply for a Loan to access this page.</span><br><button class="btn" style="margin-top:10px;padding:10px" onclick="window.location.href='apply.html'">Apply For A Loan →</button></div>
+  <div id="loginForm">
+    <label>Email Address You Used To Apply</label><input id="email" type="email" placeholder="e.g. you@email.com">
+    <label>Password</label>
+    <div class="pass-wrap"><input id="password" type="password" placeholder="Password you set in Apply"><button type="button" class="eye-btn" onclick="togglePass('password',this)" aria-label="Show password"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
+    <span class="link" onclick="showForgot()">Forgot Password?</span>
+    <div id="captchaBox" class="captcha-box">
+      <b style="font-size:14px">🤖 Verify You Are Not A Bot</b>
+      <p class="small" style="text-align:left;margin-top:4px">Too many failed attempts. Solve this to continue.</p>
+      <div class="captcha-code"><b id="captchaText">A1B2C</b><button type="button" class="btn-outline" style="width:auto;margin:0;padding:8px 12px" onclick="genCaptcha()">↻ New Code</button></div>
+      <label style="margin-top:0">Type The Code Above</label>
+      <input id="captchaInput" placeholder="Type code exactly" autocomplete="off">
+      <p class="small" id="captchaTimer" style="text-align:left;display:none;color:#ef4444;font-weight:700"></p>
+    </div>
+    <button class="btn" id="loginBtn" onclick="loginWithEmail()">Login →</button>
+    <button class="btn-outline" onclick="window.location.href='apply.html'">I Haven't Applied Yet - Apply Now →</button>
+  </div>
+  <div id="forgotForm" style="display:none">
+    <label>Email Address</label><input id="forgotEmail" type="email" placeholder="Email you used to apply">
+    <button class="btn" id="sendForgotBtn" onclick="doForgot()">Send Code to My Email →</button>
+    <div id="forgotStep2" style="display:none">
+      <p style="font-size:13px;color:#166534;background:#dcfce7;padding:10px;border-radius:10px;margin-top:12px">✅ Code sent! Check inbox / Spam. Expires in 10 mins.</p>
+      <label>Enter 6-Digit Code from Email</label><input id="forgotCode" placeholder="e.g. 482917" maxlength="6" inputmode="numeric" style="text-align:center;font-size:20px;letter-spacing:6px;font-weight:800">
+      <label>New Password</label><input id="newPass2" type="password" placeholder="New password - 6+ characters">
+      <label>Confirm New Password</label><input id="confirmPass2" type="password" placeholder="Repeat new password">
+      <button class="btn" id="verifyForgotBtn" onclick="verifyForgotCode()">Verify Code & Reset Password →</button>
+      <button class="btn-outline" onclick="doForgot(true)">Resend Code</button>
+    </div>
+    <button class="btn-outline" onclick="showLogin()">← Back to Login</button>
+    <p class="small">We will send a 6-digit code to your email via Nexvera Bank. Enter code + new password to reset.</p>
+  </div>
+  <div id="resetForm" style="display:none">
+    <label>New Password</label><input id="newPass2b" type="password" placeholder="New password - 6+ characters">
+    <label>Confirm New Password</label><input id="confirmPass2b" type="password" placeholder="Repeat new password">
+    <button class="btn" onclick="doReset()">Update Password →</button>
+  </div>
+  <div id="msg"></div>
+  <div class="info-box"><b>How it works:</b><br>1. You apply on Apply page with your email + password<br>2. Your loan goes to <b>Pending</b><br>3. Come back here, login with same email + password<br>4. You see if Admin approved or rejected it</div>
+  <p class="small">Password is saved securely in Supabase, never in this phone.<br><a href="index.html" class="admin-link">Back to Home</a> • <a href="admin-login.html" class="admin-link">Admin Login</a></p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="login.js"></script>
+</body>
+</html>

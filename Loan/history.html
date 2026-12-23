@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transaction History - Nexvera Bank</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}
+body{background:#f1f5f9;color:#0f172a;padding:0 0 30px}
+.top{background:#0f172a;color:#fff;padding:18px 16px 24px}
+.top-row{display:flex;justify-content:space-between;align-items:center;max-width:500px;margin:0 auto}
+.back{width:36px;height:36px;background:#1e293b;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px}
+.logo{font-weight:800;font-size:18px}.logo span{color:#F0B90B}
+.wrap{max-width:500px;margin:0 auto;padding:16px}
+.search{width:100%;padding:13px;border:1px solid #e2e8f0;border-radius:12px;font-size:14px;outline:none;background:#fff;margin-bottom:12px}
+.search:focus{border-color:#F0B90B}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tab{padding:9px 13px;background:#fff;border-radius:20px;border:none;cursor:pointer;white-space:nowrap;font-weight:700;font-size:13px;color:#64748b;box-shadow:0 2px 8px rgba(0,0,0,.04);flex:1 1 auto;text-align:center}
+.tab.active{background:#000;color:#fff}
+.tab.rej.active{background:#ef4444;color:#fff}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:#fff;border-radius:14px;padding:12px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.stat small{color:#64748b;font-size:11px}
+.stat b{font-size:15px;display:block;margin-top:3px}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.04);margin-bottom:14px}
+.card h3{font-size:15px;margin-bottom:8px}
+.tx{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #f1f5f9;gap:10px;cursor:pointer}
+.tx:last-child{border:none}
+.tx:active{background:#f8fafc}
+.tx-left{display:flex;gap:10px;align-items:center}
+.tx-icon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+.tx-icon.in{background:#dcfce7}.tx-icon.out{background:#fee2e2}
+.tx b{font-size:14px}.tx small{color:#64748b;font-size:12px;line-height:1.5}
+.tx .amt{font-weight:800;white-space:nowrap;font-size:14px}.amt.in{color:#22c55e}.amt.out{color:#ef4444}
+.empty{text-align:center;color:#64748b;font-size:13px;padding:24px 10px;line-height:1.6}
+#toast{position:fixed;top:10px;left:12px;right:12px;background:#22c55e;color:#000;padding:14px;border-radius:12px;font-weight:700;text-align:center;z-index:9999;display:none}
+#txModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10001;align-items:flex-end;justify-content:center}
+#txModal.show{display:flex}
+.tx-sheet{background:#fff;width:100%;max-width:500px;border-radius:20px 20px 0 0;padding:22px;padding-bottom:30px;max-height:90vh;overflow:auto}
+.tx-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f1f5f9;font-size:14px;gap:10px}
+.tx-row:last-child{border:none}
+.tx-row span:first-child{color:#64748b}
+.tx-row span:last-child{font-weight:700;text-align:right;word-break:break-all}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div class="top"><div class="top-row">
+<div class="back" onclick="window.location.href='bank.html'">←</div>
+<div class="logo">NEXVERA <span>BANK</span></div>
+<div style="width:36px"></div>
+</div>
+<div style="max-width:500px;margin:14px auto 0"><div style="font-size:13px;color:#cbd5e1">Transaction History</div><div style="font-size:22px;font-weight:800;margin-top:2px" id="balTop">₦0</div><div style="font-size:12px;color:#cbd5e1" id="acctTop">Loading...</div><div style="font-size:11px;color:#94a3b8;margin-top:6px">Full history from database • Never clears on logout</div></div>
+</div>
+<div class="wrap">
+<input class="search" id="searchInput" placeholder="🔍 Search bank, account, amount, status..." oninput="renderList()">
+<div class="tabs">
+<button class="tab active" data-filter="all" onclick="setFilter('all',this)">All</button>
+<button class="tab" data-filter="approved" onclick="setFilter('approved',this)">✅ Approved</button>
+<button class="tab rej" data-filter="rejected" onclick="setFilter('rejected',this)">❌ Rejected</button>
+<button class="tab" data-filter="pending" onclick="setFilter('pending',this)">⏳ Pending</button>
+<button class="tab" data-filter="in" onclick="setFilter('in',this)">Money In ↓</button>
+<button class="tab" data-filter="out" onclick="setFilter('out',this)">Money Out ↑</button>
+</div>
+<div class="stats">
+<div class="stat"><small>Money In</small><b style="color:#22c55e" id="statIn">₦0</b></div>
+<div class="stat"><small>Money Out</small><b style="color:#ef4444" id="statOut">₦0</b></div>
+<div class="stat"><small>Rejected</small><b style="color:#ef4444" id="statRejected">0</b></div>
+</div>
+<div class="card"><h3>📋 All Transactions <span style="font-weight:400;color:#94a3b8;font-size:12px">(full history)</span></h3><div id="txList"><div class="empty">Loading history...</div></div></div>
+</div>
+<div id="txModal" onclick="if(event.target.id==='txModal') closeTxModal()"><div class="tx-sheet">
+<div style="display:flex;justify-content:space-between;align-items:center"><h3>Transaction Details</h3><span style="cursor:pointer;font-size:20px" onclick="closeTxModal()">✕</span></div>
+<div id="txDetail" style="margin-top:12px"></div>
+<button style="width:100%;padding:14px;border:none;border-radius:12px;font-weight:800;cursor:pointer;margin-top:16px;background:#000;color:#fff" onclick="closeTxModal()">Close</button>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script>
+let userCurrency = localStorage.getItem('nexvera_currency') || 'NGN';
+let userSymbol = localStorage.getItem('nexvera_symbol') || '₦';
+let allTxs = [];
+let currentFilter = 'all';
+function fmt(n){ return userSymbol + Math.round(n||0).toLocaleString('en-US'); }
+function symFor(cur){ if(cur==='NGN') return '₦'; if(cur==='GBP') return '£'; if(cur==='EUR') return '€'; if(cur==='GHS') return 'GH₵'; if(cur==='KES') return 'KSh'; if(cur==='ZAR') return 'R'; if(cur==='INR') return '₹'; return '$'; }
+function makeHash(id, dateStr){
+  const raw = String(id||'') + String(dateStr||'');
+  let h = 0; for(let i=0;i<raw.length;i++){ h = ((h<<5)-h) + raw.charCodeAt(i); h = h & h; }
+  return 'NXV-' + Math.abs(h).toString(16).toUpperCase().padStart(8,'0') + '-' + String(id||'').slice(-4).toUpperCase();
+}
+function setFilter(f, btn){
+  currentFilter = f;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderList();
+}
+async function load(){
+  const user = JSON.parse(localStorage.getItem('nexvera_user') || '{}');
+  let uid = user.id || null;
+  if(!uid && typeof supabase !== 'undefined'){
+    try{ const { data:{user:au} } = await supabase.auth.getUser(); if(au) uid = au.id; }catch(e){}
+  }
+  if(!uid){ document.getElementById('txList').innerHTML='<div class="empty">Please login first.<br><a href="login.html">Go to Login</a></div>'; return; }
+  let txs = [];
+  let bal = 0;
+  try{
+    // Balance from DB, NOT localStorage
+    const { data: bankRow } = await supabase.from('loan_bank_users').select('*').eq('user_id', uid).single();
+    if(bankRow){ bal = Number(bankRow.balance||0); if(bankRow.currency){ userCurrency = bankRow.currency; userSymbol = symFor(userCurrency); } }
+
+    // === FIX 1: ALL loans, NOT limit(1) ===
+    const { data: loanRows } = await supabase.from('loan_applications').select('*').eq('user_id', uid).order('created_at',{ascending:false});
+    (loanRows||[]).forEach(l=>{
+      if(l.status==='approved'){
+        txs.push({type:'in', title:'Loan Disbursement', desc:'Loan approved - '+fmt(l.amount), amount:Number(l.amount), date: new Date(l.created_at).toLocaleString(), rawDate:l.created_at, bank:'Nexvera Bank', acct:'Nexvera Bank Account', acctName:l.name||user.name||'', status:'APPROVED', id:l.id, hash:makeHash(l.id,'loan'), reject_reason:''});
+      }
+      if(l.status==='rejected'){
+        txs.push({type:'in', title:'Loan Application (rejected)', desc:'Loan rejected - '+fmt(l.amount), amount:Number(l.amount), date: new Date(l.created_at).toLocaleString(), rawDate:l.created_at, bank:'Nexvera Bank', acct:'Nexvera Bank Account', acctName:l.name||user.name||'', status:'REJECTED', id:l.id, hash:makeHash(l.id,'loan'), reject_reason:l.reject_reason||''});
+      }
+      if(l.status==='pending'){
+        txs.push({type:'in', title:'Loan Application (pending)', desc:'Loan pending - '+fmt(l.amount), amount:Number(l.amount), date: new Date(l.created_at).toLocaleString(), rawDate:l.created_at, bank:'Nexvera Bank', acct:'Nexvera Bank Account', acctName:l.name||user.name||'', status:'PENDING', id:l.id, hash:makeHash(l.id,'loan'), reject_reason:''});
+      }
+    });
+
+    // === FIX 2: Repayments from DB - this was missing before ===
+    const { data: reps } = await supabase.from('loan_repayments').select('*').eq('user_id', uid).order('created_at',{ascending:false});
+    (reps||[]).forEach(r=>{
+      const st = (r.status||'').toUpperCase();
+      txs.push({type:'out', title:'Loan Repayment - '+(r.method||'balance'), desc:'Repaid loan • '+st, amount:Number(r.amount), date: new Date(r.created_at).toLocaleString(), rawDate:r.created_at, bank:'Nexvera Bank', acct:'Loan Repayment', acctName:user.name||'', status: st==='PAID'?'APPROVED':st, id:r.id, hash:makeHash(r.id, r.created_at), reject_reason:''});
+    });
+
+    // Withdrawals from DB
+    const { data: wds } = await supabase.from('loan_withdrawals').select('*').eq('user_id', uid).order('created_at',{ascending:false});
+    (wds||[]).forEach(w=>{
+      txs.push({type:'out', title:'Withdrawal to '+w.bank+' ('+w.status+')', desc:`To ${w.account_number} - ${w.account_name} • ${w.status.toUpperCase()}`, amount:Number(w.amount), date:new Date(w.created_at).toLocaleString(), rawDate:w.created_at, bank:w.bank, acct:w.account_number, acctName:w.account_name, status:(w.status||'').toUpperCase(), id:w.id, hash:makeHash(w.id,w.created_at), reject_reason:w.reject_reason||''});
+    });
+
+  }catch(e){ document.getElementById('txList').innerHTML='<div class="empty">Error loading: '+e.message+'</div>'; return; }
+
+  // Sort newest first, NO 6-month cut - full history
+  txs.sort((a,b)=> new Date(b.rawDate||0) - new Date(a.rawDate||0));
+  allTxs = txs;
+  document.getElementById('balTop').textContent = fmt(bal);
+  document.getElementById('acctTop').textContent = 'Account: '+(user.email||'No account')+' • '+userCurrency;
+  const inTotal = allTxs.filter(t=>t.type==='in'&&t.status==='APPROVED').reduce((s,t)=>s+t.amount,0);
+  const outTotal = allTxs.filter(t=>t.type==='out'&&(t.status==='APPROVED'||t.title.includes('Repayment'))).reduce((s,t)=>s+t.amount,0);
+  const rejCount = allTxs.filter(t=>t.status==='REJECTED').length;
+  document.getElementById('statIn').textContent = fmt(inTotal);
+  document.getElementById('statOut').textContent = fmt(outTotal);
+  document.getElementById('statRejected').textContent = rejCount;
+  renderList();
+}
+function txRowHTML(t){
+  const idx = allTxs.indexOf(t);
+  const icon = t.type==='in' ? '↓' : '↑';
+  return `<div class="tx" onclick="openTxDetail(${idx})"><div class="tx-left"><div class="tx-icon ${t.type}">${icon}</div><div><b>${t.title}</b><br><small>${t.desc}${t.reject_reason?`<br><span style="color:#ef4444">Reason: ${t.reject_reason}</span>`:''}<br>${t.date}</small></div></div><div class="amt ${t.type}">${t.type==='in'?'+':'-'}${fmt(t.amount)}</div></div>`;
+}
+function renderList(){
+  const q = (document.getElementById('searchInput').value||'').toLowerCase();
+  let list = allTxs.filter(t=>{
+    if(currentFilter==='in' && t.type!=='in') return false;
+    if(currentFilter==='out' && t.type!=='out') return false;
+    if(['approved','pending','rejected'].includes(currentFilter) && t.status.toLowerCase()!==currentFilter) return false;
+    if(q && !( (t.title+' '+t.desc+' '+t.bank+' '+t.acct+' '+t.status+' '+t.amount).toLowerCase().includes(q) )) return false;
+    return true;
+  });
+  const el = document.getElementById('txList');
+  if(!list.length){ el.innerHTML='<div class="empty">No transactions found.<br>Try another filter or search.</div>'; return; }
+  el.innerHTML = list.map(txRowHTML).join('');
+}
+function openTxDetail(i){
+  const t = allTxs[i]; if(!t) return;
+  const col = t.status==='APPROVED' ? '#22c55e' : t.status==='PENDING' ? '#eab308' : '#ef4444';
+  document.getElementById('txDetail').innerHTML = `
+    <div style="text-align:center;padding:10px 0"><div style="font-size:28px;font-weight:800">${t.type==='in'?'+':'-'}${fmt(t.amount)}</div><div style="display:inline-block;padding:4px 10px;border-radius:20px;background:${col};color:${t.status==='PENDING'?'#000':'#fff'};font-size:11px;font-weight:800;margin-top:6px">${t.status}${t.status==='PENDING'?' ⏳ PROCESSING':''}</div></div>
+    <div class="tx-row"><span>Type</span><span>${t.title}</span></div>
+    <div class="tx-row"><span>Bank</span><span>${t.bank}</span></div>
+    <div class="tx-row"><span>Account Number</span><span>${t.acct}</span></div>
+    <div class="tx-row"><span>Account Name</span><span>${t.acctName}</span></div>
+    <div class="tx-row"><span>Date & Time</span><span>${t.date}</span></div>
+    <div class="tx-row"><span>Currency</span><span>${userCurrency}</span></div>
+    <div class="tx-row"><span>Transaction Hash</span><span style="color:#0f172a">${t.hash}</span></div>
+    <div class="tx-row"><span>Reference ID</span><span>${String(t.id).slice(0,12)}...</span></div>
+    <div class="tx-row"><span>Fee</span><span>FREE</span></div>
+    ${t.reject_reason ? `<div class="tx-row"><span>Reject Reason</span><span style="color:#ef4444">${t.reject_reason}</span></div>` : ''}
+    ${t.status==='PENDING' ? '<p style="font-size:12px;color:#64748b;margin-top:10px;text-align:center">⏳ Waiting for Admin approval. Balance drops only after approval.</p>' : ''}`;
+  document.getElementById('txModal').classList.add('show');
+}
+function closeTxModal(){ document.getElementById('txModal').classList.remove('show'); }
+load();
+</script>
+
+<script src="supabase.js"></script>
+<script src="auth-guard.js"></script>
+<script src="dashboard.js"></script>
+
+</body>
+</html>

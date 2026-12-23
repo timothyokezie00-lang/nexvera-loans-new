@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apply for Loan - Nexvera Loans</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}
+body{background:#f8fafc;color:#0f172a;padding:16px}
+header{max-width:700px;margin:0 auto 16px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:20px;font-weight:800}
+.logo span{color:#F0B90B}
+header a{text-decoration:none;color:#334155;font-weight:600;font-size:14px}
+.card{max-width:700px;margin:0 auto;background:#fff;border-radius:20px;padding:24px;box-shadow:0 10px 40px rgba(0,0,0,.06)}
+.card h1{font-size:26px;margin-bottom:6px}
+.card p.sub{color:#64748b;font-size:14px;line-height:1.5;margin-bottom:18px}
+.progress{height:8px;background:#e2e8f0;border-radius:10px;overflow:hidden;margin-bottom:20px}
+.progress div{height:100%;background:#F0B90B;width:33%;transition:.3s}
+.step{display:none}
+.step.active{display:block}
+label{font-size:13px;font-weight:600;display:block;margin:14px 0 6px}
+input,select,textarea{width:100%;height:48px;padding:0 13px;border:1px solid #e2e8f0;border-radius:12px;font-size:14px;outline:none;background:#fff}
+textarea{height:auto;padding:13px}
+input:focus,select:focus{border-color:#F0B90B}
+input[type="date"]{height:48px;min-height:48px;padding:0 13px;-webkit-appearance:none;appearance:none;line-height:1}
+input[type="date"]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.6}
+input[readonly]{background:#f1f5f9;color:#334155;cursor:not-allowed}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row>div{min-width:0}
+.btn{width:100%;background:#F0B90B;color:#000;border:none;padding:15px;border-radius:12px;font-weight:800;cursor:pointer;font-size:15px;margin-top:20px}
+.btn-outline{background:#fff;border:1px solid #e2e8f0;color:#0f172a}
+.btn:disabled{opacity:.6}
+.info-box{background:#fefce8;border:1px solid #F0B90B55;border-radius:12px;padding:14px;font-size:13px;line-height:1.6;margin-top:14px}
+.score-box{text-align:center;padding:20px;border-radius:16px;margin-top:16px;display:none}
+.score-box.good{background:#dcfce7;border:1px solid #22c55e}
+.score-box.mid{background:#fef9c3;border:1px solid #eab308}
+.score-box.bad{background:#fee2e2;border:1px solid #ef4444}
+.score-num{font-size:48px;font-weight:800}
+.small{font-size:12px;color:#64748b;margin-top:6px}
+.country-row{display:flex;gap:10px;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;padding:10px 12px;border-radius:12px;margin-bottom:10px}
+.country-row select{margin:0;flex:1}
+.upload-box{border:2px dashed #e2e8f0;border-radius:12px;padding:16px;text-align:center;margin-top:8px}
+.upload-box img{max-width:100%;max-height:180px;border-radius:10px;margin-top:10px;display:none}
+.rate-badge{display:inline-block;background:#0f172a;color:#fff;padding:4px 10px;border-radius:20px;font-size:12px;margin-left:6px}
+#toast{position:fixed;top:10px;left:12px;right:12px;background:#22c55e;color:#000;padding:14px;border-radius:12px;font-weight:700;text-align:center;z-index:9999;display:none}
+.pass-wrap{position:relative}
+.pass-wrap input{padding-right:44px}
+.eye-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:6px;display:flex;align-items:center;justify-content:center;color:#64748b}
+.eye-btn svg{width:20px;height:20px}
+.eye-btn .eye-off{display:none}
+.eye-btn.show .eye-on{display:none}
+.eye-btn.show .eye-off{display:block}
+.verify-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin-top:16px;text-align:left;display:none}
+.verify-box h4{font-size:15px;margin-bottom:6px}
+.verify-box input{text-align:center}
+.selfie-preview{width:120px;height:120px;object-fit:cover;border-radius:50%;display:none;margin:10px auto;border:3px solid #F0B90B}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<header><div class="logo">NEXVERA <span>LOANS</span></div><a href="index.html">← Back Home</a></header>
+<div class="card">
+  <h1>Apply For Your Loan</h1>
+  <p class="sub">Fill your info, we check your application instantly. Takes 2 minutes.</p>
+  <p id="countryLabel" style="font-size:13px;color:#64748b;margin-bottom:10px">📍 Detecting your country...</p>
+  <div class="progress"><div id="progressBar"></div></div>
+  <div class="step active" id="step1">
+    <h3>Step 1 of 3 — Personal Info</h3>
+    <div class="country-row"><span>🌍 Country:</span><select id="countrySelect" onchange="changeCountryManually(this.value)"><option>Loading countries...</option></select></div>
+    <div id="returningUserBox" style="display:none;background:#fef9c3;border:1px solid #eab308;padding:12px;border-radius:12px;font-size:13px;line-height:1.6;margin-top:10px"></div>
+    <label>Full Name</label><input id="fullName" placeholder="e.g. John Doe">
+    <p class="small" id="nameLockNote" style="display:none;color:#854d0e">🔒 Name locked to your original account name. It cannot be changed on a second loan.</p>
+    <div class="row">
+      <div><label>Email</label><input id="email" type="email" placeholder="you@email.com"></div>
+      <div><label>Phone Number</label><input id="phone" placeholder="+234 800 000 0000"></div>
+    </div>
+    <div style="background:#fefce8;border:1px solid #F0B90B55;border-radius:12px;padding:14px;margin-top:14px">
+      <b style="font-size:14px" id="passwordBoxTitle">🔒 Create Your Login Password</b>
+      <p class="small" id="passwordBoxHint">You will use this password to login to Nexvera Bank. It is saved securely. Returning user: use your OLD password to apply for another loan.</p>
+      <label id="passwordLabel">Set Password</label>
+      <div class="pass-wrap"><input id="userPassword" type="password" placeholder="Create password - 6+ characters" minlength="6"><button type="button" class="eye-btn" onclick="togglePass('userPassword',this)" aria-label="Show password"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
+      <div id="confirmWrap">
+        <label>Confirm Password</label>
+        <div class="pass-wrap"><input id="confirmPassword" type="password" placeholder="Repeat password" minlength="6"><button type="button" class="eye-btn" onclick="togglePass('confirmPassword',this)" aria-label="Show password"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
+      </div>
+      <a id="forgotLink" href="login.html" style="display:none;font-size:12px;color:#0f172a;font-weight:700;margin-top:6px">Forgot your old password? → Reset it on Login page</a>
+      <p id="returningPassNote" style="display:none;font-size:12px;color:#854d0e;margin-top:6px;line-height:1.5">🔒 <b>Returning user:</b> Enter your <b>OLD password</b> — the one you used for your first loan. We will verify it before your new loan is submitted.</p>
+    </div>
+    <div class="row">
+      <div><label>Date of Birth</label><input id="dob" type="date"></div>
+      <div><label>ID Type</label><select id="idType"></select></div>
+    </div>
+    <label>ID Number</label><input id="idNumber" placeholder="Enter ID number">
+    <label>Upload ID Photo <span style="color:#ef4444">*</span> <span class="small">- Choose one option</span></label>
+    <div class="upload-box">
+      <div id="uploadText">📸 ID Photo - Front side of your ID<br><span class="small">JPG / PNG</span></div>
+      <img id="idPreview">
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button type="button" class="btn" style="margin:0;flex:1" onclick="document.getElementById('idPhotoCamera').click()">📷 Take Photo</button>
+        <button type="button" class="btn btn-outline" style="margin:0;flex:1" onclick="document.getElementById('idPhotoGallery').click()">🖼️ Upload from Gallery</button>
+      </div>
+      <input type="file" id="idPhotoCamera" accept="image/*" capture="environment" style="display:none" onchange="previewID(this)">
+      <input type="file" id="idPhotoGallery" accept="image/*" style="display:none" onchange="previewID(this)">
+      <input type="file" id="idPhoto" accept="image/*" style="display:none" onchange="previewID(this)">
+    </div>
+    <p class="small" id="idPhotoStatus">No ID photo yet.</p>
+    <button class="btn" onclick="goStep(2)">Continue →</button>
+  </div>
+  <div class="step" id="step2">
+    <h3>Step 2 of 3 — Income & Loan <span class="rate-badge" id="rateBadge">Rate: 10%/month</span></h3>
+    <p class="small">Real loan apps charge monthly, not one-time. FairMoney 2.5%-30%/mo, Carbon 4.5%-30%/mo. Your rate depends on your application check.</p>
+    <label>Employment Status</label>
+    <select id="employment"><option value="Employed">Employed - Salary</option><option value="Self Employed">Self Employed / Business</option><option value="Student">Student</option><option value="Unemployed">Unemployed</option></select>
+    <div class="row">
+      <div><label>Monthly Income (<span class="curSymbol">$</span>)</label><input id="income" type="number" placeholder="e.g. 2000"></div>
+      <div><label>How much loan do you need? (<span class="curSymbol">$</span>)</label><input id="loanAmountInput" type="number" placeholder="e.g. 5000"></div>
+    </div>
+    <label>Repayment Period</label>
+    <select id="loanMonths"><option value="1">1 Month</option><option value="3" selected>3 Months</option><option value="6">6 Months</option><option value="12">12 Months</option></select>
+    <label>Loan Purpose</label>
+    <select id="purpose"><option>Business</option><option>School Fees</option><option>Rent</option><option>Medical</option><option>Personal</option><option>Other</option></select>
+    <div class="info-box">💰 Payout goes to your <b>Nexvera Bank</b> account automatically after approval. No need to enter bank / wallet here.</div>
+    <div class="info-box" id="loanSummary">Fill income & loan amount to see summary.</div>
+    <div style="display:flex;gap:10px"><button class="btn btn-outline" onclick="goStep(1)">← Back</button><button class="btn" onclick="goStep(3)">Continue →</button></div>
+  </div>
+  <div class="step" id="step3">
+    <h3>Step 3 of 3 — Application Check</h3>
+    <p class="sub">We will check your application based on your info. This is instant.</p>
+    <div id="reviewBox" class="info-box">Review loading...</div>
+    <button class="btn" id="checkBtn" onclick="checkCreditScore()">🔍 Check My Application</button>
+    <div id="scoreBox" class="score-box">
+      <div style="font-size:13px">Application Check</div><div class="score-num" id="scoreNum">✓</div>
+      <div id="scoreText" style="font-weight:700"></div>
+      <div id="scoreDetail" style="font-size:13px;line-height:1.6;margin-top:8px"></div>
+      <div id="verifyBox" class="verify-box">
+        <h4>📧 Verify Your Email</h4>
+        <p class="small" style="margin:0 0 10px">We will send a 6-digit code to <b id="verifyEmailText"></b>. Enter it to confirm this email is yours.</p>
+        <div id="verifyStep1"><button type="button" class="btn" id="sendVerifyBtn" style="margin:0" onclick="sendEmailCode()">Send Code to My Email →</button></div>
+        <div id="verifyStep2" style="display:none;margin-top:12px"><label style="margin-top:0">Enter 6-Digit Code</label><input id="verifyCodeInput" placeholder="e.g. 482917" maxlength="6" inputmode="numeric" style="text-align:center;font-size:20px;letter-spacing:6px;font-weight:800"><button type="button" class="btn" id="verifyCodeBtn" style="margin-top:12px" onclick="verifyEmailCode()">Verify Code →</button><button type="button" class="btn btn-outline" style="margin-top:10px" onclick="sendEmailCode(true)">Resend Code</button></div>
+        <p class="small" id="verifyStatus" style="display:none;color:#166534;font-weight:700">✅ Email Verified</p>
+      </div>
+      <div id="selfieBox" class="verify-box" style="display:none">
+        <h4>📸 Take a Picture of Your Face</h4>
+        <p class="small" style="margin:0">Face Admin go see. Look at camera, good light, no cap / sunglasses.</p>
+        <img id="selfiePreview" class="selfie-preview" alt="Face photo">
+        <div style="display:flex;gap:10px;margin-top:12px"><button type="button" class="btn" style="margin:0;flex:1" onclick="document.getElementById('selfieCamera').click()">📷 Take Face Photo</button><button type="button" class="btn btn-outline" style="margin:0;flex:1" onclick="document.getElementById('selfieGallery').click()">🖼️ Gallery</button></div>
+        <input type="file" id="selfieCamera" accept="image/*" capture="user" style="display:none" onchange="previewSelfie(this)">
+        <input type="file" id="selfieGallery" accept="image/*" style="display:none" onchange="previewSelfie(this)">
+        <p class="small" id="selfieStatus">No face photo yet.</p>
+      </div>
+      <button class="btn" id="submitBtn" onclick="submitApplication()" style="display:none">Submit Loan Application →</button>
+      <button class="btn btn-outline" onclick="goStep(2)" style="display:none" id="trySmallerBtn">Try Smaller Amount</button>
+    </div>
+    <button class="btn btn-outline" onclick="goStep(2)" style="margin-top:10px">← Back</button>
+    <p class="small">By continuing you agree to our Terms & Privacy Policy. Your data is secure.</p>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="apply.js"></script>
+</body>
+</html>

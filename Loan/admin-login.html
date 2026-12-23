@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login - Nexvera Loans</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}
+body{background:#0a0f1e;color:#fff;padding:16px;min-height:100dvh;display:flex;flex-direction:column;align-items:center}
+header{max-width:480px;width:100%;display:flex;justify-content:space-between;align-items:center;margin:10px 0 20px}
+.logo{font-size:20px;font-weight:800}.logo span{color:#F0B90B}
+header a{text-decoration:none;color:#94a3b8;font-weight:600;font-size:14px}
+.card{max-width:480px;width:100%;background:#111a2e;border:1px solid #facc1555;border-radius:20px;padding:28px;text-align:center}
+.card h1{font-size:24px;margin-bottom:6px}.card p.sub{color:#94a3b8;font-size:13px;line-height:1.5;margin-bottom:18px}
+label{font-size:13px;font-weight:600;display:block;margin:14px 0 6px;text-align:left;color:#cbd5e1}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #26314d;background:#0a0f1e;color:#fff;font-size:14px;outline:none}
+input:focus{border-color:#facc15}
+.btn{width:100%;background:#facc15;color:#000;border:none;padding:15px;border-radius:12px;font-weight:800;cursor:pointer;font-size:15px;margin-top:20px}
+.btn:disabled{opacity:.6}
+.btn-outline{width:100%;background:transparent;border:1px solid #26314d;color:#fff;padding:13px;border-radius:12px;font-weight:700;cursor:pointer;margin-top:10px}
+#msg{text-align:center;font-size:13px;margin-top:12px;min-height:18px;color:#ef4444;font-weight:600}
+#msg.ok{color:#22c55e}
+.small{color:#94a3b8;font-size:12px;text-align:center;margin-top:14px;line-height:1.6}
+.lock-banner{display:none;background:#fee2e2;border:1px solid #ef4444;border-radius:12px;padding:12px;font-size:13px;line-height:1.6;margin-bottom:16px;text-align:left;color:#991b1b;font-weight:600}
+.pass-wrap{position:relative}
+.pass-wrap input{padding-right:44px}
+.eye-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:6px;display:flex;align-items:center;justify-content:center;color:#94a3b8}
+.eye-btn svg{width:20px;height:20px}
+.eye-btn .eye-off{display:none}
+.eye-btn.show .eye-on{display:none}
+.eye-btn.show .eye-off{display:block}
+.captcha-box{display:none;background:#0a0f1e;border:1px solid #26314d;border-radius:12px;padding:14px;margin-top:14px;text-align:left}
+.captcha-code{display:flex;gap:10px;align-items:center;margin:8px 0}
+.captcha-code b{font-size:22px;letter-spacing:6px;background:#facc15;color:#000;padding:10px 16px;border-radius:10px;user-select:none}
+#toast{position:fixed;top:10px;left:12px;right:12px;background:#22c55e;color:#000;padding:14px;border-radius:12px;font-weight:700;text-align:center;z-index:9999;display:none}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<header><div class="logo">NEXVERA <span>LOANS</span></div><a href="index.html">← Back Home</a></header>
+<div class="card">
+  <div style="font-size:40px">🔐</div>
+  <h1>Admin Login</h1>
+  <p class="sub">Only Admin can enter. If you are not admin, go back.</p>
+  <div id="lockBanner" class="lock-banner">🔒 <span id="lockBannerText">Admin login required to access Admin page.</span></div>
+  <label>Admin Password</label>
+  <div class="pass-wrap"><input id="adminPass" type="password" placeholder="Enter admin password"><button type="button" class="eye-btn" onclick="togglePass('adminPass',this)" aria-label="Show password"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
+  <div id="captchaBox" class="captcha-box">
+    <b style="font-size:14px">🤖 Verify You Are Not A Bot</b>
+    <p class="small" style="text-align:left;margin-top:4px">Too many failed attempts. Solve this to continue.</p>
+    <div class="captcha-code"><b id="captchaText">A1B2C</b><button type="button" class="btn-outline" style="width:auto;margin:0;padding:8px 12px" onclick="genCaptcha()">↻ New Code</button></div>
+    <label style="margin-top:0">Type The Code Above</label>
+    <input id="captchaInput" placeholder="Type code exactly" autocomplete="off">
+    <p class="small" id="captchaTimer" style="text-align:left;display:none;color:#ef4444;font-weight:700"></p>
+  </div>
+  <button class="btn" id="loginBtn" onclick="adminLogin()">Login As Admin →</button>
+  <button class="btn-outline" onclick="window.location.href='index.html'">← Back To Home</button>
+  <div id="msg"></div>
+  <p class="small">Default password is <b style="color:#fff">admin123</b> — change it in Admin → Settings after first login.<br>After 3 wrong tries, CAPTCHA go show. After 5 wrong, 60-sec lock.</p>
+</div>
+<script>
+let failedAttempts = Number(sessionStorage.getItem('nexvera_admin_fails')||0);
+let captchaValue = '';
+let lockUntil = Number(sessionStorage.getItem('nexvera_admin_lock')||0);
+function showMsg(t, isOk){ const el=document.getElementById('msg'); el.textContent=t; el.style.color=isOk?'#22c55e':'#ef4444'; }
+function togglePass(id, btn){ const inp=document.getElementById(id); if(!inp) return; const show=inp.type==='password'; inp.type=show?'text':'password'; if(btn) btn.classList.toggle('show', show); }
+function genCaptcha(){ const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; captchaValue=''; for(let i=0;i<5;i++) captchaValue+=chars[Math.floor(Math.random()*chars.length)]; const el=document.getElementById('captchaText'); if(el) el.textContent=captchaValue; const inp=document.getElementById('captchaInput'); if(inp) inp.value=''; }
+function showCaptchaIfNeeded(){ const box=document.getElementById('captchaBox'); if(failedAttempts>=3){ if(box) box.style.display='block'; if(!captchaValue) genCaptcha(); } }
+function startLockout(){ lockUntil=Date.now()+60000; sessionStorage.setItem('nexvera_admin_lock', lockUntil); const btn=document.getElementById('loginBtn'); if(btn) btn.disabled=true; const timer=document.getElementById('captchaTimer'); if(timer) timer.style.display='block'; const tick=()=>{ const left=Math.max(0, Math.ceil((lockUntil-Date.now())/1000)); if(left<=0){ const b=document.getElementById('loginBtn'); if(b) b.disabled=false; if(timer) timer.style.display='none'; sessionStorage.removeItem('nexvera_admin_lock'); return; } if(timer) timer.textContent='Too many attempts. Try again in '+left+'s...'; setTimeout(tick,1000); }; tick(); }
+function adminLogin(){
+  if(lockUntil && Date.now()<lockUntil) return showMsg('Too many failed attempts. Wait for timer.');
+  const pass = document.getElementById('adminPass').value;
+  if(!pass) return showMsg('Enter admin password');
+  if(failedAttempts>=3){
+    const entered=(document.getElementById('captchaInput')?.value||'').trim().toUpperCase();
+    if(entered!==captchaValue){ showMsg('Wrong CAPTCHA code. Type the code exactly.'); genCaptcha(); return; }
+  }
+  const correct = localStorage.getItem('nexvera_admin_password')||'admin123';
+  const btn=document.getElementById('loginBtn'); btn.disabled=true; btn.textContent='Checking...';
+  if(pass!==correct){
+    failedAttempts++; sessionStorage.setItem('nexvera_admin_fails', failedAttempts);
+    btn.disabled=false; btn.textContent='Login As Admin →';
+    if(failedAttempts>=3) showCaptchaIfNeeded();
+    if(failedAttempts>=5){ showMsg('Too many failed attempts. Locked for 60 seconds + CAPTCHA required.'); startLockout(); return; }
+    if(failedAttempts>=3) return showMsg('Wrong admin password. ('+failedAttempts+' failed) - Solve CAPTCHA to try again.');
+    return showMsg('Wrong admin password. ('+failedAttempts+'/3 attempts)');
+  }
+  // Success
+  failedAttempts=0; sessionStorage.removeItem('nexvera_admin_fails'); sessionStorage.removeItem('nexvera_admin_lock');
+  localStorage.setItem('nexvera_admin','true');
+  localStorage.setItem('nexvera_admin_login_at', Date.now().toString());
+  showMsg('Welcome Admin ✅ Redirecting...', true);
+  const after = sessionStorage.getItem('nexvera_admin_after');
+  sessionStorage.removeItem('nexvera_admin_after');
+  setTimeout(()=> window.location.href = (after && after.includes('admin.html') ? after : 'admin.html'), 800);
+}
+window.addEventListener('load', ()=>{
+  const p=new URLSearchParams(location.search);
+  if(p.get('need_admin')==='1'){
+    const b=document.getElementById('lockBanner'); if(b) b.style.display='block';
+    const txt=document.getElementById('lockBannerText'); const msg=p.get('msg'); if(txt&&msg) txt.textContent=decodeURIComponent(msg);
+    showMsg('Admin login required to continue.');
+  }
+  if(failedAttempts>=3) showCaptchaIfNeeded();
+  if(lockUntil && Date.now()<lockUntil) startLockout();
+  document.getElementById('adminPass')?.addEventListener('keypress', e=>{ if(e.key==='Enter') adminLogin(); });
+});
+</script>
+</body>
+</html>

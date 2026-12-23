@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Dashboard - Nexvera Loans</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}
+body{background:#f8fafc;color:#0f172a;padding:16px}
+header{max-width:700px;margin:0 auto 16px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:20px;font-weight:800}
+.logo span{color:#F0B90B}
+header a{text-decoration:none;color:#334155;font-weight:600;font-size:14px}
+.card{max-width:700px;margin:0 auto;background:#fff;border-radius:20px;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.06);margin-bottom:14px}
+.card h2{font-size:20px;margin-bottom:4px}
+.card p.sub{color:#64748b;font-size:13px;line-height:1.5}
+.status{padding:8px 14px;border-radius:20px;font-size:12px;font-weight:800;display:inline-block;margin-top:10px}
+.status.pending{background:#fef9c3;color:#854d0e}
+.status.approved{background:#dcfce7;color:#166534}
+.status.rejected{background:#fee2e2;color:#991b1b}
+.big{font-size:32px;font-weight:800;margin:10px 0 4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.mini{background:#f8fafc;border:1px solid #e2e8f0;padding:14px;border-radius:14px}
+.mini small{color:#64748b}
+.mini b{display:block;font-size:18px;margin-top:4px}
+.btn{width:100%;background:#F0B90B;color:#000;border:none;padding:14px;border-radius:12px;font-weight:800;cursor:pointer;font-size:14px;margin-top:12px}
+.btn-outline{background:#fff;border:1px solid #e2e8f0;color:#0f172a}
+.btn-locked{background:#e2e8f0;color:#94a3b8;cursor:not-allowed}
+.btn-bank{background:#0f172a;color:#fff}
+.loan-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f1f5f9;font-size:14px}
+.loan-row:last-child{border:none}
+.empty{text-align:center;color:#64748b;padding:20px;font-size:14px;line-height:1.6}
+#toast{position:fixed;top:10px;left:12px;right:12px;background:#22c55e;color:#000;padding:14px;border-radius:12px;font-weight:700;text-align:center;z-index:9999;display:none}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<header>
+  <div class="logo">NEXVERA <span>LOANS</span></div>
+  <a href="index.html">Home</a>
+</header>
+
+<!-- ACTIVE LOAN CARD - Always shows APPROVED loan, NOT latest rejected -->
+<div class="card">
+  <p class="sub">Welcome back,</p>
+  <h2 id="userName">Guest</h2>
+  <p class="sub" id="countryLabel">📍 Country: ...</p>
+  <p class="sub" id="activeLabel" style="font-size:12px;color:#0f172a;font-weight:700;margin-top:6px">Your Active Loan</p>
+  <span class="status pending" id="statusBadge">LOADING...</span>
+  <div class="big" id="loanAmountBig">$0</div>
+  <p class="sub">Remaining to Repay • <span id="loanMonthsText">3 Months</span> • <span id="rateText">Interest 10%/month</span></p>
+  <div class="grid">
+    <div class="mini"><small>Credit Score</small><b id="creditScore">--</b><small style="display:block;font-size:10px">Shows after approval</small></div>
+    <div class="mini"><small>Monthly Repayment</small><b id="monthlyPay">--</b></div>
+    <div class="mini"><small>Total To Repay (Remaining)</small><b id="totalPay">--</b></div>
+    <div class="mini"><small>Next Payment</small><b id="nextPay">--</b></div>
+  </div>
+  <button class="btn btn-locked" id="bankBtn" onclick="tryOpenBank()">🔒 Bank Locked - Waiting For Approval</button>
+  <p class="sub" id="bankHint" style="text-align:center;margin-top:8px">Your Nexvera Bank account will unlock once admin approves your loan.</p>
+  <button class="btn" onclick="window.location.href='apply.html'">+ Apply For Another Loan</button>
+  <button class="btn btn-outline" onclick="window.location.href='index.html'">Back To Home</button>
+</div>
+
+<!-- LATEST APPLICATION - Shows new loan separately, so it no go overwrite active loan -->
+<div class="card" id="latestAppCard" style="display:none">
+  <h2>Latest Application</h2>
+  <div id="latestAppBox" style="font-size:13px;line-height:1.7;color:#334155;margin-top:8px"></div>
+  <p class="sub" style="margin-top:8px">Your old approved loan above is still active. This is just your new application.</p>
+</div>
+
+<div class="card">
+  <h2>Loan History</h2>
+  <div id="historyList"><p class="empty">Loading...</p></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile - Nexvera Bank</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}
+body{background:#f1f5f9;color:#0f172a;padding:0;padding-bottom:90px}
+.top{background:#0f172a;color:#fff;padding:18px 16px 50px;border-radius:0 0 24px 24px}
+.top-row{display:flex;justify-content:space-between;align-items:center;max-width:500px;margin:0 auto}
+.logo{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px}.logo span{color:#F0B90B}
+.back{background:#1e293b;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.wrap{max-width:500px;margin:-28px auto 0;padding:0 16px}
+.profile-head{background:#fff;border-radius:20px;padding:20px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.avatar{width:84px;height:84px;border-radius:50%;background:#F0B90B;color:#000;font-size:32px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;position:relative;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar input{display:none}
+.change-pic{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.6);color:#fff;font-size:10px;padding:4px;cursor:pointer}
+.profile-head h2{font-size:20px}
+.profile-head p{font-size:13px;color:#64748b;margin-top:3px}
+.verified{display:inline-flex;align-items:center;gap:5px;background:#dcfce7;color:#166534;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;margin-top:8px}
+.verified.pending{background:#fef9c3;color:#854d0e}
+.card{background:#fff;border-radius:16px;padding:16px;margin-top:12px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.card h3{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+label{font-size:12px;font-weight:600;color:#64748b;display:block;margin-top:10px}
+input,select{width:100%;padding:12px;border:1px solid #e2e8f0;border-radius:12px;font-size:14px;margin-top:5px;outline:none;background:#fff}
+input:focus{border-color:#F0B90B}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #f1f5f9;font-size:14px}
+.info-row:last-child{border:none}
+.info-row small{color:#64748b;display:block;font-size:11px}
+.info-row b{font-weight:600;text-align:right}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-weight:800;cursor:pointer;font-size:14px;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-dark{background:#000;color:#fff}
+.btn-outline{background:#fff;border:1px solid #e2e8f0;color:#0f172a}
+.btn-red{background:#fee2e2;color:#991b1b}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;display:flex;justify-content:space-around;padding:12px 0;max-width:500px;margin:0 auto}
+.bottom-nav div{text-align:center;font-size:11px;color:#64748b;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bottom-nav div.active{color:#000;font-weight:800}
+#toast{position:fixed;top:10px;left:12px;right:12px;background:#22c55e;color:#000;padding:14px;border-radius:12px;font-weight:700;text-align:center;z-index:9999;display:none}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div class="top"><div class="top-row"><div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3" stroke="#F0B90B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>NEXVERA <span>BANK</span></div><div class="back" onclick="window.location.href='bank.html'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 19l-7-7 7-7" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div></div>
+<div class="wrap">
+  <div class="profile-head">
+    <div class="avatar" id="avatarBox"><span id="avatarInitial">U</span><img id="avatarImg" style="display:none"><label for="avatarInput" class="change-pic">Change Photo</label><input type="file" id="avatarInput" accept="image/*" onchange="changePhoto(event)"></div>
+    <h2 id="profileName">Guest User</h2><p id="profileEmail">No email</p>
+    <div class="verified pending" id="verifyBadge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="2"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="verifyText">Pending Verification</span></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-dark" style="margin:0" onclick="window.location.href='bank.html'">My Bank Account</button><button class="btn btn-outline" style="margin:0" onclick="window.location.href='dashboard.html'">My Loans</button></div>
+  </div>
+  <div class="card"><h3>Account Summary</h3>
+    <div class="info-row"><div><small>Bank Balance</small><b id="sumBalance">$0.00</b></div></div>
+    <div class="info-row"><div><small>Loan Status</small><b id="sumLoanStatus">No Loan</b></div></div>
+    <div class="info-row"><div><small>Loan Amount</small><b id="sumLoanAmount">$0.00</b></div></div>
+    <div class="info-row"><div><small>Total To Repay</small><b id="sumTotalRepay">$0.00</b></div></div>
+    <div class="info-row"><div><small>Already Paid</small><b id="sumPaid">$0.00</b></div></div>
+    <div class="info-row"><div><small>Remaining To Repay</small><b id="sumRemaining">$0.00</b></div></div>
+    <div class="info-row"><div><small>Country / Currency</small><b id="sumCountry">-</b></div></div>
+    <div class="info-row"><div><small>Member Since</small><b id="sumSince">-</b></div></div>
+  </div>
+  <div class="card"><h3>🪪 ID Verification</h3><p style="font-size:13px;color:#64748b;line-height:1.6" id="idStatusText">Checking your ID...</p><img id="idPreviewProfile" style="display:none;width:100%;border-radius:12px;margin-top:10px;max-height:220px;object-fit:cover"><div id="idUploadArea" style="display:none"><div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-dark" style="margin:0;flex:1" onclick="document.getElementById('idCameraProfile').click()">📷 Take Photo</button><button class="btn btn-outline" style="margin:0;flex:1" onclick="document.getElementById('idGalleryProfile').click()">🖼️ Upload from Gallery</button></div><input type="file" id="idCameraProfile" accept="image/*" capture="environment" style="display:none" onchange="previewProfileID(this)"><input type="file" id="idGalleryProfile" accept="image/*" style="display:none" onchange="previewProfileID(this)"><button class="btn btn-dark" id="sendIdBtn" style="display:none" onclick="sendIDToAdmin()">Send ID to Admin →</button></div><p id="idLockedNote" style="display:none;font-size:12px;color:#854d0e;background:#fef9c3;padding:10px;border-radius:10px;margin-top:10px;line-height:1.6">🔒 <b>Done — Locked.</b> Your ID is with Admin. You cannot change it again. Only Admin can re-open it for you.</p></div>
+  <div class="card"><h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="11" width="18" height="11" rx="2" stroke="#0f172a" stroke-width="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="#0f172a" stroke-width="2"/></svg>Security</h3><button class="btn btn-outline" onclick="openPassPopup()">🔒 Change Password</button>
+  <button class="btn btn-red" onclick="logout()">Log Out</button></div>
+</div>
+<div class="bottom-nav"><div onclick="window.location.href='bank.html'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="#64748b" stroke-width="2" stroke-linejoin="round"/><path d="M9 22V12h6v10" stroke="#64748b" stroke-width="2"/></svg>Home</div><div class="active" onclick="window.location.reload()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#000" stroke-width="2"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6" stroke="#000" stroke-width="2" stroke-linecap="round"/></svg>Profile</div></div>
+<div id="passPopup" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10001;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:500px;border-radius:20px 20px 0 0;padding:22px;padding-bottom:30px;max-height:90vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h3>🔒 Change Password</h3><span style="cursor:pointer;font-size:20px" onclick="closePassPopup()">✕</span></div><p style="font-size:13px;color:#64748b;margin-top:8px" id="passPopupEmail">We will send a 6-digit code to your email to confirm.</p><div id="passStep1"><label>New Password</label><input id="popupNewPass" type="password" placeholder="New Password - 6+ characters"><label>Confirm New Password</label><input id="popupConfirmPass" type="password" placeholder="Confirm New Password"><button class="btn btn-dark" id="sendCodeBtn" onclick="sendResetCode()">Send Code to My Email →</button></div><div id="passStep2" style="display:none"><p style="font-size:13px;color:#166534;background:#dcfce7;padding:10px;border-radius:10px;margin-top:10px">✅ Code sent! Check your email inbox (and Spam). Code expires in 10 mins.</p><label>Enter 6-Digit Code from Email</label><input id="resetCodeInput" placeholder="e.g. 482917" maxlength="6" inputmode="numeric" style="text-align:center;font-size:20px;letter-spacing:6px;font-weight:800"><button class="btn btn-dark" id="verifyCodeBtn" onclick="verifyCodeAndReset()">Verify Code & Reset Password →</button><button class="btn btn-outline" onclick="sendResetCode(true)">Resend Code</button></div><button class="btn btn-outline" onclick="closePassPopup()">Cancel</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="auth-guard.js?v=2"></script>
+<script>
+const GOOGLE_EMAIL_URL = 'https://script.google.com/macros/s/AKfycbxDHwGtTTF1gL0kllJUVRwl4PRtMT7qF4_2Nbby4un_Wk2G8w6oqMHszWnUisi3jmx2/exec';
+const CLOUDINARY_CLOUD = 'y8ngku03';
+const CLOUDINARY_PRESET = 'nexvera_id';
+let profileIdFile = null; let profileIdUrl = null; let profileIdStatus = 'pending';
+function showMsg(m, ok){ const t=document.getElementById('toast'); t.textContent=m; t.style.background = ok===false ? '#ef4444' : '#22c55e'; t.style.color = ok===false ? '#fff' : '#000'; t.style.display='block'; clearTimeout(window._t); window._t=setTimeout(()=>t.style.display='none',4000); }
+function fmtMoney(n, symbol){ return symbol + Number(n||0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+function openPassPopup(){ const user = JSON.parse(localStorage.getItem('nexvera_user') || '{}'); document.getElementById('passPopupEmail').textContent = 'We will send a 6-digit code to ' + (user.email || 'your email') + ' to confirm.'; document.getElementById('passStep1').style.display = 'block'; document.getElementById('passStep2').style.display = 'none'; document.getElementById('popupNewPass').value = ''; document.getElementById('popupConfirmPass').value = ''; document.getElementById('resetCodeInput').value = ''; document.getElementById('passPopup').style.display = 'flex'; }
+function closePassPopup(){ document.getElementById('passPopup').style.display = 'none'; }
+async function sendResetCode(isResend){
+  const user = JSON.parse(localStorage.getItem('nexvera_user') || '{}');
+  const email = (user.email || '').toLowerCase();
+  const p1 = document.getElementById('popupNewPass').value; const p2 = document.getElementById('popupConfirmPass').value;
+  if(!email) return showMsg('No email found. Logout and login again.', false);
+  if(!p1 || p1.length < 6) return showMsg('New password must be 6+ characters', false);
+  if(p1 !== p2) return showMsg('Passwords do not match', false);
+  const btn = document.getElementById('sendCodeBtn'); if(!isResend){ btn.textContent = 'Sending code...'; btn.disabled = true; }
+  const code = String(Math.floor(100000 + Math.random()*900000)); const expires = new Date(Date.now() + 10*60*1000).toISOString();
+  try{
+    if(typeof supabase === 'undefined') throw new Error('Supabase not loaded');
+    const { error } = await supabase.from('password_reset_codes').insert([{ email: email, code: code, expires_at: expires, used: false }]);
+    if(error) throw new Error('Could not save code: ' + error.message);
+    const params = new URLSearchParams({ to: email, code: code, name: user.name || 'User', type: 'password_code', t: Date.now().toString() });
+    const img = new Image(); img.src = GOOGLE_EMAIL_URL + '?' + params.toString();
+    await new Promise(r => setTimeout(r, 2000));
+    document.getElementById('passStep1').style.display = 'none'; document.getElementById('passStep2').style.display = 'block'; showMsg('Code sent to ' + email + ' ✅ Check inbox / Spam (if no code in 1 min, tap Resend)');
+  }catch(e){ showMsg('Send failed: ' + e.message, false); }
+  if(!isResend){ btn.textContent = 'Send Code to My Email →'; btn.disabled = false; }
+}
+async function verifyCodeAndReset(){
+  const user = JSON.parse(localStorage.getItem('nexvera_user') || '{}'); const email = (user.email || '').toLowerCase(); const entered = document.getElementById('resetCodeInput').value.trim(); const p1 = document.getElementById('popupNewPass').value;
+  if(!/^\d{6}$/.test(entered)) return showMsg('Enter the 6-digit code from email', false);
+  if(!p1 || p1.length < 6) return showMsg('New password must be 6+ characters', false);
+  const btn = document.getElementById('verifyCodeBtn'); btn.textContent = 'Verifying...'; btn.disabled = true;
+  try{
+    const { data, error } = await supabase.from('password_reset_codes').select('*').eq('email', email).eq('code', entered).eq('used', false).order('created_at', {ascending:false}).limit(1);
+    if(error) throw new Error(error.message); if(!data || !data.length) throw new Error('Wrong code. Check email and try again.');
+    const row = data[0]; if(new Date(row.expires_at) < new Date()) throw new Error('Code expired. Click Resend Code.');
+    await supabase.from('password_reset_codes').update({used:true}).eq('id', row.id);
+    const params = new URLSearchParams({ action:'reset_password', to: email, newPassword: p1, t: Date.now().toString() });
+    const img = new Image(); img.src = GOOGLE_EMAIL_URL + '?' + params.toString();
+    await new Promise(r => setTimeout(r, 2500));
+    closePassPopup(); showMsg('Password Updated ✅ Use new password next login.');
+  }catch(e){ showMsg(e.message, false); }
+  btn.textContent = 'Verify Code & Reset Password →'; btn.disabled = false;
+}
+function updateIDUI(){ const statusEl = document.getElementById('idStatusText'); const uploadArea = document.getElementById('idUploadArea'); const preview = document.getElementById('idPreviewProfile'); const lockedNote = document.getElementById('idLockedNote'); if(!profileIdUrl){ statusEl.innerHTML = '⚠️ <b>No Profile ID yet.</b> Take a photo so Admin can verify your profile.'; preview.style.display = 'none'; uploadArea.style.display = 'block'; lockedNote.style.display = 'none'; return; } if(profileIdStatus === 'needs_resubmit' || profileIdStatus === 'rejected'){ statusEl.innerHTML = profileIdStatus === 'rejected' ? '❌ <b>ID Rejected by Admin</b> — Admin re-opened it. Please upload a clear photo again.' : '🔓 <b>Admin re-opened ID upload for you.</b> Please upload a clear photo again.'; preview.style.display = 'none'; uploadArea.style.display = 'block'; lockedNote.style.display = 'none'; return; } if(profileIdStatus === 'approved'){ statusEl.innerHTML = '✅ <b>Done — ID Verified by Admin.</b>'; } else { statusEl.innerHTML = '✅ <b>Done — ID Sent to Admin.</b> Waiting for Admin to check it.'; } preview.style.display = 'none'; uploadArea.style.display = 'none'; document.getElementById('sendIdBtn').style.display = 'none'; lockedNote.style.display = 'block'; }
+function previewProfileID(input){ if(profileIdUrl && profileIdStatus !== 'needs_resubmit' && profileIdStatus !== 'rejected') return showMsg('ID is locked. Only Admin can re-open it.', false); const file = input.files[0]; if(!file) return; if(file.size > 5*1024*1024) return showMsg('ID photo too big. Max 5MB', false); profileIdFile = file; const reader = new FileReader(); reader.onload = e=>{ const img = document.getElementById('idPreviewProfile'); img.src = e.target.result; img.style.display = 'block'; document.getElementById('sendIdBtn').style.display = 'block'; document.getElementById('idStatusText').innerHTML = '📸 Photo selected — click <b>Send ID to Admin</b> to upload.'; }; reader.readAsDataURL(file); }
+async function sendIDToAdmin(){ if(!profileIdFile) return showMsg('Take a photo of your ID first', false); if(profileIdUrl && profileIdStatus !== 'needs_resubmit' && profileIdStatus !== 'rejected') return showMsg('ID already sent. Locked. Only Admin can re-open it.', false); const btn = document.getElementById('sendIdBtn'); btn.textContent = 'Uploading...'; btn.disabled = true; try{ const fd = new FormData(); fd.append('file', profileIdFile); fd.append('upload_preset', CLOUDINARY_PRESET); fd.append('folder', 'nexvera_profile_ids'); const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/image/upload`, { method:'POST', body: fd }); const data = await res.json(); if(!res.ok || !data.secure_url) throw new Error(data.error?.message || 'Upload failed'); profileIdUrl = data.secure_url; profileIdStatus = 'pending'; const user = JSON.parse(localStorage.getItem('nexvera_user') || '{}'); if(!user.id) throw new Error('No user ID found - please logout and login again'); if(typeof supabase === 'undefined') throw new Error('Supabase not loaded'); const { error } = await supabase.from('id_verifications').insert([{ user_id: String(user.id), email: user.email || '', name: user.name || '', id_photo_url: profileIdUrl, status: 'pending' }]); if(error) throw new Error('Supabase save failed: ' + error.message); document.getElementById('idPreviewProfile').style.display = 'none'; profileIdFile = null; updateIDUI(); btn.textContent = 'Send ID to Admin →'; btn.disabled = false; showMsg('Done ✅ ID sent to Admin - Now locked until Admin opens it'); }catch(e){ btn.textContent = 'Send ID to Admin →'; btn.disabled = false; showMsg('Upload failed: '+e.message, false); } }
+async function loadProfile(){ const user = JSON.parse(localStorage.getItem('nexvera_user') || '{}'); let loan = JSON.parse(localStorage.getItem('nexvera_last_loan') || '{}'); let wallet = JSON.parse(localStorage.getItem('nexvera_wallet') || '{"balance":0}'); let country = localStorage.getItem('nexvera_country') || loan.country || user.country || ''; let currency = localStorage.getItem('nexvera_currency') || loan.currency || 'NGN'; let symbol = localStorage.getItem('nexvera_symbol') || '$'; let createdAt = user.created_at || loan.created_at || ''; let allLoans = []; let paid = 0, remaining = 0; if(user.id && typeof supabase !== 'undefined'){ try{ const { data: profile } = await supabase.from('loan_profiles').select('*').eq('id', user.id).single(); if(profile){ createdAt = profile.created_at; } const { data: loans } = await supabase.from('loan_applications').select('*').eq('user_id', user.id).order('created_at',{ascending:false}); allLoans = loans || []; try{ const { data: idRows } = await supabase.from('id_verifications').select('*').eq('user_id', user.id).order('created_at',{ascending:false}).limit(1); if(idRows && idRows[0]){ profileIdUrl = idRows[0].id_photo_url; profileIdStatus = idRows[0].status || 'pending'; } }catch(e){ console.log('id_verifications load', e.message); } let active = allLoans.find(x=> (x.status||'').toLowerCase()==='approved'); if(!active && allLoans.length) active = allLoans[0]; if(active){ const l = active; loan = { user_id: user.id, name: l.name, email: l.user_email, amount: Number(l.amount), totalRepay: Number(l.total_repay), status: l.status, country: l.country, currency: l.currency, created_at: l.created_at, id: l.id }; localStorage.setItem('nexvera_last_loan', JSON.stringify(loan)); country = l.country; currency = l.currency; const { data: reps } = await supabase.from('loan_repayments').select('amount').eq('user_id', user.id).eq('loan_id', l.id).eq('status','paid'); paid = (reps||[]).reduce((s,r)=> s + Number(r.amount||0), 0); remaining = Math.max(0, Number(l.total_repay||0) - paid); } const { data: bankRow } = await supabase.from('loan_bank_users').select('*').eq('user_id', user.id).single(); if(bankRow){ wallet = { balance: Number(bankRow.balance||0), currency: bankRow.currency }; localStorage.setItem('nexvera_wallet', JSON.stringify(wallet)); currency = bankRow.currency; } if(currency==='NGN') symbol='₦'; if(currency==='GBP') symbol='£'; if(currency==='USD') symbol='$'; if(currency==='EUR') symbol='€'; if(currency==='GHS') symbol='GH₵'; if(currency==='KES') symbol='KSh'; if(currency==='ZAR') symbol='R'; if(currency==='INR') symbol='₹'; }catch(e){ console.log('profile load error', e); } } updateIDUI(); const name = user.name || loan.name || ''; document.getElementById('profileName').textContent = name || 'Guest User'; document.getElementById('profileEmail').textContent = user.email || loan.email || 'No email'; document.getElementById('avatarInitial').textContent = (name ? name.charAt(0).toUpperCase() : 'U'); if(user.photo){ document.getElementById('avatarImg').src=user.photo; document.getElementById('avatarImg').style.display='block'; document.getElementById('avatarInitial').style.display='none'; } const badge = document.getElementById('verifyBadge'); const vText = document.getElementById('verifyText'); const hasApproved = allLoans.some(x=> (x.status||'').toLowerCase()==='approved'); if(hasApproved){ badge.className='verified'; vText.textContent='Verified'; } else { badge.className='verified pending'; vText.textContent='Pending Verification'; } document.getElementById('sumBalance').textContent = fmtMoney(wallet.balance||0, symbol); document.getElementById('sumLoanStatus').textContent = loan.status ? loan.status.toUpperCase() : 'No Loan'; document.getElementById('sumLoanAmount').textContent = fmtMoney(loan.amount||0, symbol); document.getElementById('sumTotalRepay').textContent = fmtMoney(loan.totalRepay||0, symbol); document.getElementById('sumPaid').textContent = fmtMoney(paid, symbol); document.getElementById('sumRemaining').textContent = fmtMoney(remaining, symbol); document.getElementById('sumCountry').textContent = country + ' / ' + currency; document.getElementById('sumSince').textContent = createdAt ? new Date(createdAt).toLocaleDateString() : '-'; }
+function changePhoto(e){ const file=e.target.files[0]; if(!file) return; const reader=new FileReader(); reader.onload=function(){ const user=JSON.parse(localStorage.getItem('nexvera_user')||'{}'); user.photo=reader.result; localStorage.setItem('nexvera_user', JSON.stringify(user)); loadProfile(); showMsg('Photo Updated'); }; reader.readAsDataURL(file); }
+async function logout(){ if(!confirm('Log out?')) return; try{ if(typeof supabase !== 'undefined') await supabase.auth.signOut(); }catch(e){} localStorage.removeItem('nexvera_user'); localStorage.removeItem('nexvera_last_loan'); localStorage.removeItem('nexvera_wallet'); localStorage.removeItem('nexvera_user_email'); sessionStorage.removeItem('nexvera_after_login'); window.location.href='login.html'; }
+loadProfile();
+</script>
+</body>
+</html>

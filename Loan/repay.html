@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Repay Loan - Nexvera Bank</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}
+body{background:#f1f5f9;color:#0f172a;padding-bottom:30px}
+.top{background:#0f172a;color:#fff;padding:18px 16px 24px}
+.top-row{display:flex;justify-content:space-between;align-items:center;max-width:500px;margin:0 auto}
+.back{width:36px;height:36px;background:#1e293b;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.logo{font-weight:800;font-size:18px}.logo span{color:#F0B90B}
+.wrap{max-width:500px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.04);margin-bottom:12px}
+.card h3{font-size:15px;margin-bottom:10px}
+.big{font-size:32px;font-weight:800}
+.bar{height:10px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:12px 0}
+.bar div{height:100%;background:#22c55e;border-radius:20px}
+.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:14px;gap:8px}
+.row:last-child{border:none}
+.row span:first-child{color:#64748b}.row span:last-child{font-weight:700;text-align:right}
+input,select{width:100%;padding:13px;border:1px solid #e2e8f0;border-radius:12px;font-size:14px;margin:8px 0;outline:none}
+input:focus{border-color:#F0B90B}
+.btn{width:100%;padding:15px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#000;color:#fff;font-size:14px}
+.btn:disabled{background:#94a3b8;cursor:not-allowed}
+.quick{display:flex;gap:8px;margin:8px 0}
+.quick button{flex:1;padding:10px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;cursor:pointer;font-weight:700}
+.empty{text-align:center;color:#64748b;font-size:13px;padding:24px;line-height:1.6}
+.method{display:flex;gap:8px}
+.method button{flex:1;padding:12px;border:2px solid #e2e8f0;border-radius:12px;background:#fff;cursor:pointer;font-weight:700;font-size:13px}
+.method button.active{border-color:#000;background:#000;color:#fff}
+.bank-box{background:#fef9c3;border-radius:12px;padding:12px;font-size:13px;line-height:1.7;margin-top:10px;display:none}
+.copy-text{background:#fff;border:1px dashed #eab308;border-radius:10px;padding:12px;margin:10px 0;font-size:13px;line-height:1.6}
+.copy-btn{background:#F0B90B;color:#000;border:none;padding:10px 14px;border-radius:10px;font-weight:800;cursor:pointer;font-size:13px;width:100%}
+#toast{position:fixed;top:10px;left:12px;right:12px;background:#22c55e;color:#000;padding:14px;border-radius:12px;font-weight:700;text-align:center;z-index:9999;display:none}
+#payModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;align-items:flex-end;justify-content:center}
+#payModal.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:500px;border-radius:20px 20px 0 0;padding:20px;padding-bottom:30px}
+</style>
+<script type="text/javascript">
+var _smartsupp = _smartsupp || {};
+_smartsupp.key = '0cf6e2f2863569a9a32db14a2d7ecc78646db70c';
+window.smartsupp||(function(d) {
+	var s,c,o=smartsupp=function(){ o._.push(arguments)};o._=[];
+	s=d.getElementsByTagName('script')[0];c=d.createElement('script');
+	c.type='text/javascript';c.charset='utf-8';c.async=true;
+	c.src='https://www.smartsuppchat.com/loader.js?';s.parentNode.insertBefore(c,s);
+})(document);
+</script>
+</head>
+<body>
+<div id="toast"></div>
+<div class="top"><div class="top-row">
+<div class="back" onclick="window.location.href='bank.html'">←</div>
+<div class="logo">NEXVERA <span>BANK</span></div>
+<div style="width:36px"></div>
+</div>
+<div style="max-width:500px;margin:14px auto 0"><div style="font-size:13px;color:#cbd5e1">Repay Loan</div><div style="font-size:22px;font-weight:800;margin-top:2px" id="topOwe">Loading...</div><div style="font-size:12px;color:#cbd5e1" id="topBal">Balance: —</div></div>
+</div>
+<div class="wrap">
+<div class="card">
+<h3>💳 Your Loan</h3>
+<div style="font-size:12px;color:#64748b">Remaining to Repay</div>
+<div class="big" id="totalRepay">₦0</div>
+<div class="bar"><div id="payBar" style="width:0%"></div></div>
+<div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b"><span id="paidLabel">Paid: ₦0</span><span id="leftLabel">Left: ₦0</span></div>
+</div>
+<div class="card" id="loanDetails"><div class="empty">Loading loan...</div></div>
+<div class="card">
+<h3>Make Payment</h3>
+<label style="font-size:13px;font-weight:600">How do you want to pay?</label>
+<div class="method" style="margin:8px 0">
+<button id="mBalance" class="active" onclick="setMethod('balance')">💰 From Nexvera Balance</button>
+<button id="mTransfer" onclick="setMethod('transfer')">🏦 Bank Transfer</button>
+</div>
+<div class="bank-box" id="bankBox">
+<b>📋 Copy this message for Support:</b>
+<div class="copy-text" id="copyText">Hello Nexvera Support, I want to pay back ₦0 of my loan via Bank Transfer. Please confirm.</div>
+<button class="copy-btn" onclick="copyMessage()">📋 Copy Message</button>
+<p style="font-size:11px;color:#64748b;margin-top:8px;text-align:center">1. Copy this message &nbsp;•&nbsp; 2. Click Pay Now &nbsp;•&nbsp; 3. Paste it in Support chat</p>
+</div>
+<label style="font-size:13px;font-weight:600">Amount to Pay</label>
+<input id="payAmt" type="number" placeholder="e.g. 50000" oninput="updateCopyText()">
+<div class="quick"><button onclick="setPay(25)">25%</button><button onclick="setPay(50)">50%</button><button onclick="setPay(100)">Pay All</button></div>
+<button class="btn" id="payBtn" onclick="openPay()">Pay Now →</button>
+<p style="font-size:12px;color:#64748b;text-align:center;margin-top:10px" id="payNote">Balance payment is instant. Bank Transfer will open Support chat.</p>
+</div>
+<div class="card"><h3>📜 Repayment History</h3><div id="payHistory"><div class="empty">No repayments yet.</div></div></div>
+</div>
+<div id="payModal"><div class="sheet">
+<div style="display:flex;justify-content:space-between"><h3>Confirm Payment</h3><span style="cursor:pointer;font-size:20px" onclick="closePay()">✕</span></div>
+<p style="font-size:14px;color:#334155;margin:12px 0;line-height:1.7" id="confirmText"></p>
+<button class="btn" onclick="confirmPay(this)">Confirm Payment</button>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="auth-guard.js?v=2"></script>
+<script>
+let userSymbol = localStorage.getItem('nexvera_symbol') || '₦';
+let userCurrency = localStorage.getItem('nexvera_currency') || 'NGN';
+let loan = null, paid = 0, owe = 0, balance = 0, uid = null, method = 'balance';
+function fmt(n){ return userSymbol + Math.round(n||0).toLocaleString('en-US'); }
+function showMsg(m){ const t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; clearTimeout(window._t); window._t=setTimeout(()=>t.style.display='none',5000); }
+function setMethod(m){
+  method = m;
+  document.getElementById('mBalance').classList.toggle('active', m==='balance');
+  document.getElementById('mTransfer').classList.toggle('active', m==='transfer');
+  document.getElementById('bankBox').style.display = m==='transfer' ? 'block' : 'none';
+  document.getElementById('payBtn').textContent = m==='balance' ? 'Pay Now →' : 'Pay Now → Open Support';
+  document.getElementById('payNote').textContent = m==='balance' ? 'Balance payment is instant.' : 'Bank Transfer will open Support chat. Copy message first.';
+  updateCopyText();
+}
+function updateCopyText(){
+  const amt = Number(document.getElementById('payAmt').value || 0);
+  const user = JSON.parse(localStorage.getItem('nexvera_user')||'{}');
+  const email = user.email || 'user';
+  const msg = `Hello Nexvera Support, I want to pay back ${fmt(amt)} of my loan via Bank Transfer. My email is ${email}. Please confirm.`;
+  document.getElementById('copyText').innerText = msg;
+  document.getElementById('payBtn').disabled = !(amt && amt >= 100);
+}
+function copyMessage(){
+  const txt = document.getElementById('copyText').innerText;
+  navigator.clipboard.writeText(txt).then(()=> showMsg('✅ Copied! Now click Pay Now'));
+}
+async function load(){
+  const user = JSON.parse(localStorage.getItem('nexvera_user')||'{}');
+  uid = user.id || null;
+  if(!uid && typeof supabase!=='undefined'){ try{ const {data:{user:au}}=await supabase.auth.getUser(); if(au) uid=au.id; }catch(e){} }
+  const last = JSON.parse(localStorage.getItem('nexvera_last_loan')||'null');
+  loan = last;
+  if(uid && typeof supabase!=='undefined'){
+    try{
+      const {data:rows}=await supabase.from('loan_applications').select('*').eq('user_id',uid).order('created_at',{ascending:false}).limit(1);
+      if(rows&&rows[0]){ const l=rows[0]; loan={name:l.name,amount:Number(l.amount),totalRepay:Number(l.total_repay),monthlyRate:Number(l.monthly_rate),months:l.months,score:l.score,status:l.status,created_at:l.created_at,id:l.id}; }
+      const {data:bankRow}=await supabase.from('loan_bank_users').select('*').eq('user_id',uid).single();
+      if(bankRow) balance = Number(bankRow.balance||0);
+      const {data:reps}=await supabase.from('loan_repayments').select('*').eq('user_id',uid).eq('status','paid');
+      paid = (reps||[]).reduce((s,r)=>s+Number(r.amount||0),0);
+      window._reps = reps||[];
+    }catch(e){ console.log(e); }
+  }
+  if(!loan){ document.getElementById('loanDetails').innerHTML='<div class="empty">No loan yet.<br>Apply for a loan first.</div>'; document.getElementById('topOwe').textContent='No Loan'; return; }
+  owe = Math.max(0, Number(loan.totalRepay||0) - paid);
+  document.getElementById('topOwe').textContent = 'You owe: ' + fmt(owe);
+  document.getElementById('topBal').textContent = 'Nexvera Balance: ' + fmt(balance);
+  document.getElementById('totalRepay').textContent = fmt(owe);
+  document.getElementById('paidLabel').textContent = 'Paid: ' + fmt(paid);
+  document.getElementById('leftLabel').textContent = 'Left: ' + fmt(owe);
+  document.getElementById('payBar').style.width = (loan.totalRepay? (paid/loan.totalRepay*100):0) + '%';
+  const due = loan.created_at ? new Date(new Date(loan.created_at).getTime() + (loan.months||1)*30*24*60*60*1000).toLocaleDateString() : '—';
+  document.getElementById('loanDetails').innerHTML = `
+    <div class="row"><span>Loan Amount</span><span>${fmt(loan.amount)}</span></div>
+    <div class="row"><span>Total to Repay</span><span>${fmt(loan.totalRepay)}</span></div>
+    <div class="row"><span>Already Paid</span><span style="color:#22c55e">${fmt(paid)}</span></div>
+    <div class="row"><span>Remaining</span><span style="color:#ef4444">${fmt(owe)}</span></div>
+    <div class="row"><span>Monthly Payment</span><span>${fmt((loan.totalRepay||0)/(loan.months||1))}</span></div>
+    <div class="row"><span>Due Date</span><span>${due}</span></div>
+    <div class="row"><span>Status</span><span>${owe<=0?'FULLY PAID ✅':(loan.status||'').toUpperCase()}</span></div>`;
+  const hEl = document.getElementById('payHistory');
+  const all = window._reps||[];
+  if(!all.length) hEl.innerHTML='<div class="empty">No repayments yet.</div>';
+  else hEl.innerHTML = all.map(h=>`<div class="row"><span>${new Date(h.created_at).toLocaleString()} • ${h.method} • ${h.status}</span><span style="color:${h.status==='paid'?'#22c55e':'#eab308'}">${fmt(h.amount)}</span></div>`).join('');
+  updateCopyText();
+}
+function setPay(pct){ document.getElementById('payAmt').value = Math.floor(owe*pct/100); updateCopyText(); }
+function openPay(){
+  const amt = Number(document.getElementById('payAmt').value);
+  if(!loan) return showMsg('No loan to repay.');
+  if(!amt || amt<100) return showMsg('Please enter Amount to Pay first. Minimum is '+fmt(100));
+  if(amt>owe) return showMsg('You only owe '+fmt(owe));
+  if(method==='transfer'){
+    const msg = document.getElementById('copyText').innerText;
+    navigator.clipboard.writeText(msg);
+    if(window.smartsupp){
+      smartsupp('chat:open');
+      setTimeout(()=> smartsupp('chat:message', msg), 500);
+    } else {
+      showMsg('Support chat not loaded. Message copied - please open Support.');
+    }
+    showMsg('✅ Message copied. Paste it in Support chat.');
+    return;
+  }
+  if(amt>balance) return showMsg('Not enough Nexvera Balance. You have '+fmt(balance)+'. Use Bank Transfer instead.');
+  document.getElementById('confirmText').innerHTML = `Method: <b>From Nexvera Balance</b><br>Amount: <b>${fmt(amt)}</b><br>Remaining after this: <b>${fmt(owe-amt)}</b>`;
+  document.getElementById('payModal').classList.add('show');
+}
+function closePay(){ document.getElementById('payModal').classList.remove('show'); }
+async function confirmPay(btn){
+  const amt = Number(document.getElementById('payAmt').value);
+  if(!uid) return showMsg('Session expired. Login again.');
+  btn.disabled=true; btn.textContent='Processing...';
+  try{
+    const {error: balErr} = await supabase.from('loan_bank_users').update({balance: balance - amt}).eq('user_id', uid);
+    if(balErr) throw balErr;
+    const {error} = await supabase.from('loan_repayments').insert([{user_id:uid, loan_id:loan.id, amount:amt, method:'balance', reference:'BAL-'+Date.now(), status:'paid'}]);
+    if(error) throw error;
+    closePay(); document.getElementById('payAmt').value='';
+    updateCopyText();
+    await load();
+    showMsg(`✅ Paid! ${fmt(amt)} deducted from balance. Remaining: ${fmt(owe)}`);
+  }catch(e){ showMsg('Error: '+e.message); }
+  btn.disabled=false; btn.textContent='Confirm Payment';
+}
+load();
+</script>
+</body>
+</html>
