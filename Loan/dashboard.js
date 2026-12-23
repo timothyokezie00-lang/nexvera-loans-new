@@ -1,119 +1,111 @@
-// dashboard.js - FIXED: Active Loan vs Latest Application - Rejected new loan no go hide old approved loan
-// SCORE RULE: Show score ONLY if loan is APPROVED. Pending / Rejected = "--"
-let currentLoan = null;
-let latestLoan = null;
-function showToast(m, isErr){
-  const t=document.getElementById('toast');
-  t.textContent=m; t.style.background=isErr?'#ef4444':'#22c55e'; t.style.color=isErr?'#fff':'#000'; t.style.display='block';
-  setTimeout(()=>t.style.display='none',4000);
-}
-function symFor(cur){
-  if(cur==='NGN') return '₦'; if(cur==='GBP') return '£'; if(cur==='EUR') return '€';
-  if(cur==='GHS') return 'GH₵'; if(cur==='KES') return 'KSh'; if(cur==='ZAR') return 'R'; if(cur==='INR') return '₹';
-  return '$';
-}
-function scoreTextFor(loan){
-  // Only approved loans reveal score
-  if((loan.status||'').toLowerCase()==='approved') return loan.score || '--';
-  return '--';
-}
-async function getPaidForLoan(userId, loanId){
-  try{
-    const { data: reps } = await supabase.from('loan_repayments').select('amount').eq('user_id', userId).eq('loan_id', loanId).eq('status','paid');
-    return (reps||[]).reduce((s,r)=> s + Number(r.amount||0), 0);
-  }catch(e){ return 0; }
-}
-async function loadDashboard(){
-  const user = JSON.parse(localStorage.getItem('nexvera_user') || '{}');
-  if(!user.id || typeof supabase === 'undefined'){ window.location.href='login.html'; return; }
-  const { data: loans, error } = await supabase.from('loan_applications').select('*').eq('user_id', user.id).order('created_at',{ascending:false});
-  if(error){ document.getElementById('historyList').innerHTML='<p class="empty">Error: '+error.message+'</p>'; return; }
-  if(!loans || !loans.length){
-    document.getElementById('statusBadge').textContent='NO LOAN YET';
-    document.getElementById('creditScore').textContent='--';
-    document.getElementById('historyList').innerHTML='<p class="empty">No history yet.<br>Your application from Apply page will show here.</p>';
+// dashboard.js - FIXED: Sum ALL approved/active loans, not only latest
+let userSymbol = localStorage.getItem('nexvera_symbol') || '₦';
+let paid = 0, totalRepayAll = 0, totalAmountAll = 0;
+
+function fmt(n){ return userSymbol + Math.round(n||0).toLocaleString('en-US'); }
+function showMsg(m){ const t=document.getElementById('toast'); if(!t) return; t.textContent=m; t.style.display='block'; clearTimeout(window._t); window._t=setTimeout(()=>t.style.display='none',5000); }
+
+async function load(){
+  const user = JSON.parse(localStorage.getItem('nexvera_user')||'{}');
+  const uid = user.id || null;
+  document.getElementById('userName').textContent = user.name || user.email || 'Guest';
+  document.getElementById('countryLabel').textContent = '📍 Country: ' + (localStorage.getItem('nexvera_country') || user.country || '...');
+
+  if(!uid || typeof supabase === 'undefined'){
+    document.getElementById('historyList').innerHTML = '<p class="empty">Login to see your loans.</p>';
     return;
   }
-  latestLoan = loans[0];
-  let active = null;
-  for(const cand of loans){
-    if((cand.status||'').toLowerCase() !== 'approved') continue;
-    const p = await getPaidForLoan(user.id, cand.id);
-    const rem = Math.max(0, Number(cand.total_repay||0) - p);
-    if(rem > 0){ active = { ...cand, _paid: p, _remaining: rem }; break; }
-  }
-  if(!active){
-    const lastApproved = loans.find(x=> (x.status||'').toLowerCase()==='approved');
-    if(lastApproved){
-      const p = await getPaidForLoan(user.id, lastApproved.id);
-      active = { ...lastApproved, _paid: p, _remaining: Math.max(0, Number(lastApproved.total_repay||0)-p) };
+
+  try{
+    // 1. Get ALL applications, no limit(1)
+    const {data:rows} = await supabase.from('loan_applications').select('*').eq('user_id',uid).order('created_at',{ascending:false});
+    const all = rows || [];
+
+    // 2. Active = approved / active / disbursed / running
+    const activeLoans = all.filter(l => ['approved','active','disbursed','running'].includes((l.status||'').toLowerCase()));
+    const latest = all[0] || null;
+
+    // 3. Get ALL paid repayments, sum am
+    const {data:reps} = await supabase.from('loan_repayments').select('*').eq('user_id',uid).eq('status','paid');
+    paid = (reps||[]).reduce((s,r)=>s+Number(r.amount||0),0);
+
+    // 4. SUM active loans
+    totalRepayAll = activeLoans.reduce((s,l)=>s+Number(l.total_repay||0),0);
+    totalAmountAll = activeLoans.reduce((s,l)=>s+Number(l.amount||0),0);
+    const totalMonths = activeLoans.reduce((s,l)=>s+Number(l.months||0),0);
+    const monthlyAll = activeLoans.reduce((s,l)=>s+(Number(l.total_repay||0)/Number(l.months||1)),0);
+    const owe = Math.max(0, totalRepayAll - paid);
+
+    // 5. Show Active Loan Card - SUMMED
+    if(activeLoans.length){
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = activeLoans.length > 1 ? 'APPROVED • '+activeLoans.length+' ACTIVE LOANS' : 'APPROVED';
+      badge.className = 'status approved';
+      document.getElementById('activeLabel').textContent = activeLoans.length > 1 ? 'Your Active Loans ('+activeLoans.length+')' : 'Your Active Loan';
+      document.getElementById('loanAmountBig').textContent = fmt(owe);
+      document.getElementById('loanMonthsText').textContent = totalMonths + ' Months Total';
+      document.getElementById('rateText').textContent = 'Interest ' + (activeLoans[0].monthly_rate || 10) + '%/month';
+      document.getElementById('creditScore').textContent = activeLoans[0].score || '--';
+      document.getElementById('monthlyPay').textContent = fmt(monthlyAll);
+      document.getElementById('totalPay').textContent = fmt(owe);
+      // Next payment = 30 days after earliest active loan
+      const firstDate = new Date(activeLoans[activeLoans.length-1].created_at);
+      firstDate.setDate(firstDate.getDate()+30);
+      document.getElementById('nextPay').textContent = firstDate.toLocaleDateString();
+
+      // Unlock Bank
+      const bankBtn = document.getElementById('bankBtn');
+      bankBtn.textContent = '🏦 Open Nexvera Bank →';
+      bankBtn.classList.remove('btn-locked');
+      bankBtn.classList.add('btn-bank');
+      document.getElementById('bankHint').textContent = 'Your Bank is unlocked. You have '+activeLoans.length+' active loan(s).';
+    } else if(latest){
+      // No active yet, show latest application status (pending / rejected)
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = (latest.status||'PENDING').toUpperCase();
+      badge.className = 'status ' + ((latest.status||'').toLowerCase()==='rejected' ? 'rejected' : 'pending');
+      document.getElementById('loanAmountBig').textContent = fmt(latest.amount||0);
+      document.getElementById('totalPay').textContent = fmt(latest.total_repay||0);
+      document.getElementById('monthlyPay').textContent = fmt((latest.total_repay||0)/(latest.months||1));
+      document.getElementById('creditScore').textContent = '--';
+    } else {
+      document.getElementById('statusBadge').textContent = 'NO LOAN YET';
+      document.getElementById('loanAmountBig').textContent = fmt(0);
     }
-  }
-  if(!active){
-    const p = await getPaidForLoan(user.id, latestLoan.id);
-    active = { ...latestLoan, _paid: p, _remaining: Math.max(0, Number(latestLoan.total_repay||0)-p) };
-  }
-  currentLoan = active;
-  const l = active;
-  const sym = symFor(l.currency);
-  const status = (l.status||'pending').toLowerCase();
-  const paid = l._paid || 0;
-  const remaining = l._remaining ?? Math.max(0, Number(l.total_repay||0) - paid);
-  const originalTotal = Number(l.total_repay||0);
-  const displayTotal = (status === 'approved') ? remaining : originalTotal;
-  const monthly = displayTotal / (l.months||3);
-  document.getElementById('userName').textContent = user.name || l.name || 'Guest';
-  document.getElementById('countryLabel').textContent = '📍 Country: ' + (l.country||user.country||'-') + ' • ' + (l.currency||'');
-  document.getElementById('loanAmountBig').textContent = sym + Number(displayTotal||0).toLocaleString();
-  document.getElementById('loanMonthsText').textContent = (l.months||3) + ' Months';
-  document.getElementById('rateText').textContent = 'Interest ' + (Number(l.monthly_rate||0)*100) + '%/month';
-  // SCORE: only after approval
-  document.getElementById('creditScore').textContent = scoreTextFor(l);
-  document.getElementById('monthlyPay').textContent = sym + Math.round(monthly).toLocaleString();
-  document.getElementById('totalPay').textContent = sym + Math.round(remaining).toLocaleString() + (paid > 0 ? ` (Paid: ${sym}${paid.toLocaleString()})` : '');
-  const badge = document.getElementById('statusBadge');
-  const bankBtn = document.getElementById('bankBtn');
-  const hint = document.getElementById('bankHint');
-  if(status==='approved'){
-    badge.className='status approved'; badge.textContent = remaining <= 0 ? 'FULLY PAID ✓' : 'APPROVED ✓ - ACTIVE LOAN';
-    document.getElementById('nextPay').textContent = remaining <= 0 ? 'Fully Paid ✅' : sym + Math.round(monthly).toLocaleString() + ' / month';
-    bankBtn.className='btn btn-bank'; bankBtn.textContent='🏦 Open My Nexvera Bank →';
-    hint.textContent = remaining <= 0 ? 'You have fully repaid your active loan.' : `Remaining to repay: ${sym}${remaining.toLocaleString()}. Money is in your Nexvera Bank.`;
-  } else if(status==='rejected'){
-    badge.className='status rejected'; badge.textContent='REJECTED';
-    document.getElementById('nextPay').textContent='-';
-    bankBtn.className='btn btn-locked'; bankBtn.textContent='🔒 Bank Locked - Loan Rejected';
-    hint.textContent = (l.reject_reason ? 'Reason: '+l.reject_reason+' • ' : '') + 'You can apply again with smaller amount.';
-  } else {
-    badge.className='status pending'; badge.textContent='PENDING REVIEW ⏳';
-    document.getElementById('nextPay').textContent='After Approval';
-    bankBtn.className='btn btn-locked'; bankBtn.textContent='🔒 Bank Locked - Waiting For Approval';
-    hint.textContent='Your Nexvera Bank account will unlock once admin approves your loan.';
-  }
-  const latestCard = document.getElementById('latestAppCard');
-  const latestBox = document.getElementById('latestAppBox');
-  if(latestCard && latestBox){
-    if(String(latestLoan.id) !== String(l.id)){
-      const ls = symFor(latestLoan.currency);
-      const lstat = (latestLoan.status||'').toUpperCase();
-      const lcol = latestLoan.status==='approved' ? '#22c55e' : latestLoan.status==='rejected' ? '#ef4444' : '#eab308';
+
+    // 6. Latest Application Card - show ONLY if latest is NOT part of active, e.g. new pending
+    const latestCard = document.getElementById('latestAppCard');
+    if(latest && !activeLoans.find(l=>l.id===latest.id)){
       latestCard.style.display = 'block';
-      latestBox.innerHTML = `<b>${ls}${Number(latestLoan.amount).toLocaleString()} • ${latestLoan.months} Months</b> — <b style="color:${lcol}">${lstat}</b><br><small>${new Date(latestLoan.created_at).toLocaleString()}${latestLoan.reject_reason ? `<br><span style="color:#ef4444">Reason: ${latestLoan.reject_reason}</span>` : ''}</small><br><span style="color:#64748b">This is your newest application. Your active loan above is NOT affected.</span>`;
-    } else { latestCard.style.display = 'none'; }
-  }
-  document.getElementById('historyList').innerHTML = loans.map(x=>{
-    const s = symFor(x.currency);
-    const col = x.status==='approved' ? '#22c55e' : x.status==='rejected' ? '#ef4444' : '#eab308';
-    const tag = String(x.id)===String(l.id) ? ' • ACTIVE' : '';
-    const showScore = (x.status||'').toLowerCase()==='approved';
-    return `<div class="loan-row"><div><b>${s}${Number(x.amount).toLocaleString()} • ${x.months} Months</b><br><small>${new Date(x.created_at).toLocaleString()} • Score ${showScore ? x.score : '--'}</small></div><b style="color:${col}">${(x.status||'').toUpperCase()}${tag}</b></div>`;
-  }).join('');
-  localStorage.setItem('nexvera_last_loan', JSON.stringify({ user_id: user.id, name: l.name, email: l.user_email, amount: Number(l.amount), months: l.months, totalRepay: Number(l.total_repay), score: (l.status||'').toLowerCase()==='approved' ? l.score : null, monthlyRate: Number(l.monthly_rate), country: l.country, country_code: l.country_code, currency: l.currency, status: l.status, id: l.id }));
+      document.getElementById('latestAppBox').innerHTML = `
+        Amount: <b>${fmt(latest.amount)}</b><br>
+        Total to Repay: <b>${fmt(latest.total_repay)}</b><br>
+        Months: <b>${latest.months}</b><br>
+        Status: <b>${(latest.status||'').toUpperCase()}</b><br>
+        Date: <b>${new Date(latest.created_at).toLocaleDateString()}</b>`;
+    } else {
+      latestCard.style.display = 'none';
+    }
+
+    // 7. History - show ALL loans, not only latest
+    const hist = document.getElementById('historyList');
+    if(!all.length) hist.innerHTML = '<p class="empty">No applications yet.<br>Apply for your first loan.</p>';
+    else hist.innerHTML = all.map(l=>{
+      const st = (l.status||'').toLowerCase();
+      const color = st==='approved'||st==='active'||st==='disbursed' ? '#166534' : st==='rejected' ? '#991b1b' : '#854d0e';
+      return `<div class="loan-row"><span>${fmt(l.amount)} • ${l.months} months • ${new Date(l.created_at).toLocaleDateString()}</span><span style="color:${color};font-weight:800">${(l.status||'').toUpperCase()}</span></div>`;
+    }).join('');
+
+  }catch(e){ console.log(e); showMsg('Error loading dashboard: '+e.message); }
 }
+
 function tryOpenBank(){
-  if(!currentLoan) return showToast('No loan yet', true);
-  if((currentLoan.status||'').toLowerCase()!=='approved') return showToast('Bank is locked until Admin approves your loan. Current active loan status: ' + currentLoan.status, true);
-  window.location.href='bank.html';
+  const badge = document.getElementById('statusBadge');
+  if(badge && badge.textContent.includes('APPROVED')){
+    window.location.href = 'bank.html';
+  } else {
+    showMsg('🔒 Bank locked. Wait for admin approval.');
+  }
 }
-window.tryOpenBank = tryOpenBank;
-loadDashboard();
+
+load();
