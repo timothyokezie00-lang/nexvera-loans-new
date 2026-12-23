@@ -131,8 +131,23 @@ async function load(){
   loan = last;
   if(uid && typeof supabase!=='undefined'){
     try{
-      const {data:rows}=await supabase.from('loan_applications').select('*').eq('user_id',uid).order('created_at',{ascending:false}).limit(1);
-      if(rows&&rows[0]){ const l=rows[0]; loan={name:l.name,amount:Number(l.amount),totalRepay:Number(l.total_repay),monthlyRate:Number(l.monthly_rate),months:l.months,score:l.score,status:l.status,created_at:l.created_at,id:l.id}; }
+      const {data:rows}=await supabase.from('loan_applications').select('*').eq('user_id',uid).order('created_at',{ascending:false});
+      // FIX: Sum ALL approved/active loans, not only latest one
+      const activeLoans = (rows||[]).filter(l => ['approved','active','disbursed','running'].includes((l.status||'').toLowerCase()));
+      if(activeLoans.length){
+        loan = {
+          id: activeLoans[0].id,
+          name: activeLoans[0].name,
+          amount: activeLoans.reduce((s,l)=>s+Number(l.amount||0),0),
+          totalRepay: activeLoans.reduce((s,l)=>s+Number(l.total_repay||0),0),
+          monthlyRate: activeLoans[0].monthly_rate,
+          months: activeLoans.reduce((s,l)=>s+Number(l.months||0),0),
+          score: activeLoans[0].score,
+          status: activeLoans.length > 1 ? 'MULTIPLE LOANS ('+activeLoans.length+')' : activeLoans[0].status,
+          created_at: activeLoans[activeLoans.length-1].created_at,
+          count: activeLoans.length
+        };
+      }
       const {data:bankRow}=await supabase.from('loan_bank_users').select('*').eq('user_id',uid).single();
       if(bankRow) balance = Number(bankRow.balance||0);
       const {data:reps}=await supabase.from('loan_repayments').select('*').eq('user_id',uid).eq('status','paid');
@@ -150,6 +165,7 @@ async function load(){
   document.getElementById('payBar').style.width = (loan.totalRepay? (paid/loan.totalRepay*100):0) + '%';
   const due = loan.created_at ? new Date(new Date(loan.created_at).getTime() + (loan.months||1)*30*24*60*60*1000).toLocaleDateString() : '—';
   document.getElementById('loanDetails').innerHTML = `
+    <div class="row"><span>Active Loans</span><span>${loan.count||1} loan(s)</span></div>
     <div class="row"><span>Loan Amount</span><span>${fmt(loan.amount)}</span></div>
     <div class="row"><span>Total to Repay</span><span>${fmt(loan.totalRepay)}</span></div>
     <div class="row"><span>Already Paid</span><span style="color:#22c55e">${fmt(paid)}</span></div>
